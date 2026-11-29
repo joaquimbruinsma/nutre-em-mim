@@ -198,43 +198,43 @@
 
   const FORMULAS_GASTO = [
     {
-      id: 'harris', nome: 'Harris-Benedict (1919)', precisa: ['sexo', 'idade', 'peso', 'alturaCm'],
+      id: 'harris', nome: 'Harris-Benedict (1919)', descricao: 'Equação original de 1919, por sexo, em função de peso, altura e idade.', precisa: ['sexo', 'idade', 'peso', 'alturaCm'],
       calc: (e) => (e.sexo === 'M'
         ? 66.473 + 13.7516 * e.peso + 5.0033 * e.alturaCm - 6.755 * e.idade
         : 655.0955 + 9.5634 * e.peso + 1.8496 * e.alturaCm - 4.6756 * e.idade),
     },
     {
-      id: 'mifflin', nome: 'Mifflin-St Jeor (1990)', precisa: ['sexo', 'idade', 'peso', 'alturaCm'],
+      id: 'mifflin', nome: 'Mifflin-St Jeor (1990)', descricao: 'Equação de 1990, por sexo, em função de peso, altura e idade (validada em adultos de 19 a 78 anos).', precisa: ['sexo', 'idade', 'peso', 'alturaCm'],
       calc: (e) => 10 * e.peso + 6.25 * e.alturaCm - 5 * e.idade + (e.sexo === 'M' ? 5 : -161),
       aviso: (e) => (e.idade < 19 || e.idade > 78 ? 'Desenvolvida para 19 a 78 anos.' : null),
     },
     {
-      id: 'fao1985', nome: 'FAO/OMS 1985 (peso)', precisa: ['sexo', 'idade', 'peso'],
+      id: 'fao1985', nome: 'FAO/OMS 1985 (peso)', descricao: 'Equação por sexo e faixa etária (18–29, 30–59 e 60 anos ou mais), em função do peso. Relatório FAO/OMS/UNU de 1985.', precisa: ['sexo', 'idade', 'peso'],
       bloqueio: adultoFAO,
       calc: (e) => porFaixa(FAO_1985, e),
     },
     {
-      id: 'fao2001', nome: 'FAO/OMS 2001 (peso)', precisa: ['sexo', 'idade', 'peso'],
+      id: 'fao2001', nome: 'FAO/OMS 2001 (peso)', descricao: 'Equação por sexo e faixa etária (18–29, 30–59 e 60 anos ou mais), em função do peso. Mantida no relatório FAO/OMS/UNU de 2001.', precisa: ['sexo', 'idade', 'peso'],
       bloqueio: adultoFAO,
       calc: (e) => porFaixa(FAO_2001, e),
     },
     {
-      id: 'katch', nome: 'Katch-McArdle', precisa: ['mlg'],
+      id: 'katch', nome: 'Katch-McArdle', descricao: 'Usa a massa livre de gordura (MLG): 370 + 21,6 × MLG.', precisa: ['mlg'],
       calc: (e) => 370 + 21.6 * e.mlg,
       aviso: () => 'Usa a massa livre de gordura (370 + 21,6 × MLG).',
     },
     {
-      id: 'cunningham', nome: 'Cunningham (1980)', precisa: ['mlg'],
+      id: 'cunningham', nome: 'Cunningham (1980)', descricao: 'Usa a massa livre de gordura (MLG): 500 + 22 × MLG.', precisa: ['mlg'],
       calc: (e) => 500 + 22 * e.mlg,
       aviso: () => 'Usa a massa livre de gordura (500 + 22 × MLG).',
     },
     {
-      id: 'tinsley_peso', nome: 'Tinsley (peso)', precisa: ['peso'],
+      id: 'tinsley_peso', nome: 'Tinsley (peso)', descricao: 'Em função do peso; desenvolvida com atletas de físico muscular.', precisa: ['peso'],
       calc: (e) => 24.8 * e.peso + 10,
       aviso: () => 'Desenvolvida com atletas de físico muscular.',
     },
     {
-      id: 'tinsley_mlg', nome: 'Tinsley (massa livre de gordura)', precisa: ['mlg'],
+      id: 'tinsley_mlg', nome: 'Tinsley (massa livre de gordura)', descricao: 'Usa a massa livre de gordura (MLG); desenvolvida com atletas de físico muscular.', precisa: ['mlg'],
       calc: (e) => 25.9 * e.mlg + 284,
       aviso: () => 'Desenvolvida com atletas de físico muscular.',
     },
@@ -251,7 +251,7 @@
   // Entrada: { sexo, idade, peso, alturaCm, mlg }. Devolve a TMB (kcal/dia) de cada equação.
   function gastoEnergetico(e) {
     return FORMULAS_GASTO.map((f) => {
-      const saida = { id: f.id, nome: f.nome, valor: null, motivo: null, aviso: null };
+      const saida = { id: f.id, nome: f.nome, descricao: f.descricao || '', usaMlg: f.precisa.includes('mlg'), valor: null, motivo: null, aviso: null };
       const faltando = f.precisa.filter((c) => {
         if (c === 'sexo') return e.sexo !== 'M' && e.sexo !== 'F';
         if (c === 'idade') return !(e.idade >= 0);

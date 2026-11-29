@@ -7,6 +7,11 @@ const CIRCUNFERENCIAS = [
   ['braco', 'Braço relaxado'], ['coxa', 'Coxa'], ['panturrilha', 'Panturrilha'],
 ];
 const NS_SVG = 'http://www.w3.org/2000/svg';
+// Nível de atividade: rótulo e fator multiplicador do gasto basal.
+const NIVEIS_ATIVIDADE = [
+  ['Sedentária', 1.2], ['Levemente ativa', 1.375], ['Moderadamente ativa', 1.55], ['Muito ativa', 1.725], ['Extremamente ativa', 1.9],
+];
+const FORMULA_PADRAO = 'fao2001';
 
 let paciente = null;
 let avaliacoes = [];
@@ -114,10 +119,26 @@ function montarFormulario() {
   Object.entries(Calculos.PROTOCOLOS).forEach(([k, p]) => sel.append(new Option(p.nome, k)));
   sel.append(new Option('Informar o % de gordura (ex.: bioimpedância)', 'manual'));
 
+  Calculos.FORMULAS_GASTO.forEach((f) => $('g-formula').append(new Option(f.nome, f.id)));
+  $('g-formula').value = FORMULA_PADRAO;
+  montarNiveis(null);
+
   $('form-aval').addEventListener('input', atualizarResultados);
   $('form-aval').addEventListener('change', atualizarResultados);
   $('form-aval').addEventListener('submit', salvar);
   $('btn-limpar').addEventListener('click', limparFormulario);
+}
+
+// Lista de níveis de atividade; se o valor salvo não for um dos padrões, entra como "Personalizado".
+function montarNiveis(valorSalvo) {
+  const sel = $('f-fator');
+  sel.replaceChildren();
+  sel.append(new Option('Não informar', ''));
+  NIVEIS_ATIVIDADE.forEach(([nome, v]) => sel.append(new Option(`${nome} (× ${fmt(v, v === 1.375 || v === 1.725 ? 3 : 2).replace(/0$/, '')})`, String(v))));
+  if (valorSalvo > 0 && !NIVEIS_ATIVIDADE.some(([, v]) => Math.abs(v - valorSalvo) < 0.0005)) {
+    sel.append(new Option(`Personalizado (× ${valorSalvo.toLocaleString('pt-BR', { maximumFractionDigits: 3 })})`, String(valorSalvo)));
+  }
+  sel.value = valorSalvo > 0 ? String(valorSalvo) : '';
 }
 
 // ---------- Formulário ----------
@@ -128,6 +149,8 @@ function limparFormulario() {
   $('erro-aval').textContent = '';
   $('form-aval').reset();
   $('f-data').value = hojeISO();
+  $('g-formula').value = FORMULA_PADRAO;
+  montarNiveis(null);
   atualizarResultados();
 }
 
@@ -143,7 +166,12 @@ function preencher(r) {
   CIRCUNFERENCIAS.forEach(([k]) => { $('c-' + k).value = (r.circunferencias || {})[k] ?? ''; });
   $('f-protocolo').value = r.protocolo || '';
   $('f-pg').value = r.percentual_gordura_manual ?? '';
-  $('f-fator').value = r.fator_atividade ?? '';
+  const gs = r.gasto || {};
+  $('g-formula').value = Calculos.FORMULAS_GASTO.some((f) => f.id === gs.formula) ? gs.formula : FORMULA_PADRAO;
+  $('g-peso').value = gs.peso ?? '';
+  $('g-altura').value = gs.altura ?? '';
+  $('g-ajuste').value = gs.ajuste ?? '';
+  montarNiveis(r.fator_atividade);
   $('f-obs').value = r.observacoes ?? '';
   atualizarResultados();
   $('form-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -159,6 +187,7 @@ function lerFormulario() {
     protocolo: $('f-protocolo').value,
     pgManual: num($('f-pg').value),
     fator: num($('f-fator').value),
+    gasto: { formula: $('g-formula').value, peso: num($('g-peso').value), altura: num($('g-altura').value), ajuste: num($('g-ajuste').value) },
     obs: $('f-obs').value.trim(),
   };
   Object.keys(Calculos.LOCAIS).forEach((k) => {
@@ -179,7 +208,10 @@ function validar(ent) {
     ['Peso', ent.peso, 2, 400],
     ['Altura', ent.alturaCm, 30, 250],
     ['% de gordura', ent.protocolo === 'manual' ? ent.pgManual : null, 1, 70],
-    ['Fator de atividade', ent.fator, 1, 2.5],
+    ['Nível de atividade', ent.fator, 1, 2.5],
+    ['Peso usado no gasto energético', ent.gasto.peso, 2, 400],
+    ['Altura usada no gasto energético', ent.gasto.altura, 30, 250],
+    ['Ajuste para o objetivo', ent.gasto.ajuste, -3000, 3000],
   ];
   Object.entries(ent.dobras).forEach(([k, v]) => limites.push(['Dobra ' + Calculos.LOCAIS[k], v, 1, 80]));
   CIRCUNFERENCIAS.forEach(([k, rotulo]) => limites.push([rotulo, ent.circ[k] ?? null, 5, 250]));
@@ -187,7 +219,7 @@ function validar(ent) {
     if (v === null || v === undefined) continue;
     if (Number.isNaN(v) || v < min || v > max) return `${rotulo}: informe um valor entre ${min} e ${max}.`;
   }
-  if ([ent.peso, ent.alturaCm, ent.pgManual, ent.fator].some((v) => Number.isNaN(v))) return 'Há um valor inválido no formulário.';
+  if ([ent.peso, ent.alturaCm, ent.pgManual, ent.fator, ent.gasto.peso, ent.gasto.altura, ent.gasto.ajuste].some((v) => Number.isNaN(v))) return 'Há um valor inválido no formulário.';
   return null;
 }
 
@@ -208,6 +240,7 @@ async function salvar(e) {
     protocolo: ent.protocolo || null,
     percentual_gordura_manual: ent.protocolo === 'manual' ? ent.pgManual : null,
     fator_atividade: ent.fator,
+    gasto: Object.fromEntries(Object.entries(ent.gasto).filter(([, v]) => v !== null && v !== undefined && v !== '')),
     observacoes: ent.obs || null,
   };
 
@@ -266,10 +299,18 @@ function calcular(ent) {
   const pg = gordura ? gordura.percentual : null;
   const massaGorda = pg !== null && ent.peso > 0 ? (ent.peso * pg) / 100 : null;
   const mlg = massaGorda !== null ? ent.peso - massaGorda : null;
-  const gasto = Calculos.gastoEnergetico({ sexo, idade, peso: ent.peso, alturaCm: ent.alturaCm, mlg });
+  const pesoUsado = ent.gasto && ent.gasto.peso > 0 ? ent.gasto.peso : ent.peso;
+  const alturaUsada = ent.gasto && ent.gasto.altura > 0 ? ent.gasto.altura : ent.alturaCm;
+  const gasto = Calculos.gastoEnergetico({ sexo, idade, peso: pesoUsado, alturaCm: alturaUsada, mlg });
+  const escolhida = gasto.find((g) => g.id === (ent.gasto && ent.gasto.formula)) || gasto.find((g) => g.id === FORMULA_PADRAO);
+  const geb = escolhida && escolhida.valor !== null ? escolhida.valor : null;
+  const fator = ent.fator > 0 ? ent.fator : null;
+  const get = geb !== null && fator ? geb * fator : null;
+  const ajuste = ent.gasto && Number.isFinite(ent.gasto.ajuste) ? ent.gasto.ajuste : 0;
+  const meta = get !== null ? get + ajuste : null;
   const rcq = ent.circ.cintura > 0 && ent.circ.quadril > 0 ? ent.circ.cintura / ent.circ.quadril : null;
 
-  return { idade, imc, classificacao, gordura, erroGordura, avisos, massaGorda, mlg, gasto, rcq };
+  return { idade, sexo, imc, classificacao, gordura, erroGordura, avisos, massaGorda, mlg, gasto, escolhida, geb, fator, get, ajuste, meta, pesoUsado, alturaUsada, rcq };
 }
 
 function entradaDeRegistro(r) {
@@ -282,6 +323,7 @@ function entradaDeRegistro(r) {
     protocolo: r.protocolo || '',
     pgManual: r.percentual_gordura_manual,
     fator: r.fator_atividade,
+    gasto: { formula: (r.gasto && r.gasto.formula) || FORMULA_PADRAO, peso: r.gasto ? r.gasto.peso ?? null : null, altura: r.gasto ? r.gasto.altura ?? null : null, ajuste: r.gasto ? r.gasto.ajuste ?? null : null },
   };
 }
 
@@ -327,11 +369,53 @@ function atualizarResultados() {
   if (r.erroGordura) area.append(el('p', 'nota', '% de gordura: ' + r.erroGordura));
   r.avisos.forEach((a) => area.append(el('p', 'aviso-calculo', a)));
 
-  area.append(el('h3', null, 'Gasto energético (TMB estimada)'));
+  desenharGasto(r, ent);
+}
+
+// Bloco "Gasto energético": cartões de GEB e GET, explicação da fórmula e comparação das equações.
+function desenharGasto(r, ent) {
+  const cartoes = $('gasto-cartoes');
+  cartoes.replaceChildren();
+  const cartao = (rotulo, valor) => {
+    const c = el('div', 'gasto-cartao');
+    c.append(el('span', 'gasto-rotulo', rotulo), el('strong', 'gasto-valor', valor !== null ? fmt(valor, 0) + ' kcal' : '—'));
+    return c;
+  };
+  cartoes.append(cartao('Gasto basal (GEB)', r.geb), cartao('Gasto total (GET)', r.get));
+  if (r.get !== null && r.ajuste !== 0) cartoes.append(cartao('Meta de energia (GET com ajuste)', r.meta));
+
+  const expl = $('gasto-explica');
+  expl.replaceChildren();
+  const esc = r.escolhida;
+  if (esc) {
+    const sexo = r.sexo === 'M' ? 'homem' : r.sexo === 'F' ? 'mulher' : 'sexo não informado';
+    const dados = [sexo];
+    if (r.idade !== null) dados.push(`${r.idade} anos`);
+    if (esc.usaMlg) {
+      dados.push(r.mlg !== null ? `MLG ${fmt(r.mlg, 1)} kg` : 'MLG indisponível');
+    } else {
+      if (r.pesoUsado > 0) dados.push(`${fmt(r.pesoUsado, 1)} kg`);
+      if (r.alturaUsada > 0) dados.push(`${fmt(r.alturaUsada, 0)} cm`);
+    }
+    expl.append(el('strong', null, esc.nome + ': '), document.createTextNode(`${esc.descricao} Dados: ${dados.join(', ')}.`));
+    if (esc.valor === null) {
+      expl.append(document.createTextNode(' ' + esc.motivo));
+    } else if (r.fator) {
+      const f = r.fator.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+      let t = ` GET = GEB × ${f}.`;
+      if (r.ajuste !== 0) t += ` Meta = GET ${r.ajuste > 0 ? '+' : '−'} ${fmt(Math.abs(r.ajuste), 0)} kcal.`;
+      expl.append(document.createTextNode(t));
+    } else {
+      expl.append(document.createTextNode(' Escolha o nível de atividade para calcular o gasto total.'));
+    }
+  }
+
+  const area = $('gasto-comparar');
+  area.replaceChildren();
   const caixa = el('div', 'tabela-caixa');
   const tabela = el('table');
   const cab = el('tr');
-  ['Equação', 'TMB (kcal/dia)', ent.fator > 0 ? `Gasto total × ${fmt(ent.fator, 2)}` : 'Gasto total', 'Observação']
+  ['Equação', 'TMB (kcal/dia)', r.fator ? `Gasto total × ${r.fator.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}` : 'Gasto total', 'Observação']
     .forEach((t) => cab.append(el('th', null, t)));
   const thead = el('thead');
   thead.append(cab);
@@ -340,7 +424,7 @@ function atualizarResultados() {
     const tr = el('tr');
     tr.append(el('td', 'nome', g.nome));
     tr.append(el('td', null, g.valor !== null ? fmt(g.valor, 0) : '—'));
-    tr.append(el('td', null, g.valor !== null && ent.fator > 0 ? fmt(g.valor * ent.fator, 0) : '—'));
+    tr.append(el('td', null, g.valor !== null && r.fator ? fmt(g.valor * r.fator, 0) : '—'));
     tr.append(el('td', 'obs', g.valor !== null ? (g.aviso || '') : g.motivo));
     corpo.append(tr);
   });
@@ -364,7 +448,8 @@ function desenharHistorico() {
       el('td', null, fmt(reg.peso, 1)),
       el('td', null, fmt(r.imc, 1)),
       el('td', null, r.gordura ? fmt(r.gordura.percentual, 1) + '%' : '—'),
-      el('td', null, fmt(r.mlg, 1))
+      el('td', null, fmt(r.mlg, 1)),
+      el('td', null, r.get !== null ? fmt(r.get, 0) : '—')
     );
     const acoes = el('td', 'acoes');
     const editar = el('button', 'btn btn-pequeno', 'Ver / editar');

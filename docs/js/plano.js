@@ -10,6 +10,8 @@ const REFEICOES_PADRAO = [
 let paciente = null;
 let tacoMeta = null;
 let tacoPreparado = [];
+let ibgePreparado = [];
+let ibgeFonte = '';
 let indice = [];
 let mapa = new Map();
 let proprios = [];
@@ -20,6 +22,11 @@ let linhas = [];           // referências às linhas de itens da tela (para atu
 let subtotais = [];
 let focoNovo = null;
 let temporizador;
+let medidasDados = null;   // medidas caseiras do IBGE (preparadas para busca)
+let medidasFonte = '';
+let subst = null;          // lista de substituição de alimentos
+let perfil = null;         // perfil profissional (cabeçalho da impressão)
+const cacheMedidas = new Map();
 
 // ---------- Utilidades ----------
 function el(tag, classe, texto) {
@@ -91,9 +98,26 @@ const resolver = (ref) => mapa.get(ref) || null;
     return;
   }
 
+  try {
+    const ri = await fetch('data/ibge.json');
+    if (ri.ok) { const ib = await ri.json(); ibgePreparado = Nutricao.prepararIbge(ib.alimentos); ibgeFonte = ib.fonte; }
+  } catch (e) { console.error('ibge', e); }
+  try {
+    const rm = await fetch('data/medidas.json');
+    if (rm.ok) { const md = await rm.json(); medidasDados = Nutricao.prepararMedidas(md); medidasFonte = md.fonte; }
+  } catch (e) { console.error('medidas', e); }
+  try {
+    const rs = await fetch('data/substituicoes.json');
+    if (rs.ok) subst = await rs.json();
+  } catch (e) { console.error('substituições', e); }
+  try {
+    const { data: pf } = await db.from('perfil_profissional').select('*').maybeSingle();
+    perfil = pf || null;
+  } catch (e) { perfil = null; }
+
   $('conteudo').hidden = false;
   $('paciente-info').textContent = paciente.nome;
-  $('fonte-taco').textContent = 'Fonte dos dados nutricionais: ' + tacoMeta.fonte + ' Valores por 100 g de alimento.';
+  $('fonte-taco').textContent = 'Fonte dos dados nutricionais: ' + tacoMeta.fonte + ' Valores por 100 g de alimento.' + (ibgeFonte ? ' Alimentos do IBGE: ' + ibgeFonte : '') + (medidasFonte ? ' Medidas caseiras: ' + medidasFonte : '');
 
   await carregarProprios();
   await carregarPlanos();
@@ -111,12 +135,16 @@ const resolver = (ref) => mapa.get(ref) || null;
   document.querySelectorAll('input[name="r-modo"]').forEach((r) => r.addEventListener('change', () => trocarModo(r.value)));
   ['r-peso', 'r-kcal', 'r-prot', 'r-carb', 'r-lip'].forEach((i) => $(i).addEventListener('input', atualizarTotalRef));
   $('btn-nutri-fechar').addEventListener('click', () => $('janela-nutri').close());
+  $('btn-trocas-cancelar').addEventListener('click', () => $('janela-trocas').close());
+  $('btn-trocas-adicionar').addEventListener('click', adicionarTrocas);
+  $('trocas-busca').addEventListener('input', desenharListaTrocas);
+  $('trocas-grupo').addEventListener('change', desenharListaTrocas);
   window.addEventListener('beforeunload', (e) => { if (sujo) { e.preventDefault(); e.returnValue = ''; } });
 })();
 
 // ---------- Dados ----------
 function reconstruirIndice() {
-  indice = [...tacoPreparado, ...proprios.map(Nutricao.prepararProprio)];
+  indice = [...tacoPreparado, ...ibgePreparado, ...proprios.map(Nutricao.prepararProprio)];
   mapa = new Map(indice.map((a) => [a.ref, a]));
 }
 
@@ -197,12 +225,16 @@ function abrirEditor(p) {
     const c = JSON.parse(JSON.stringify(p.conteudo || { refeicoes: [] }));
     plano = {
       id: p.id, nome: p.nome, data_plano: p.data_plano, metas: p.metas || {}, observacoes: p.observacoes || '',
-      refeicoes: (c.refeicoes || []).map((r) => ({ id: r.id || idCurto(), nome: r.nome || '', horario: r.horario || '', obs: r.obs || '', itens: r.itens || [] })),
+      refeicoes: (c.refeicoes || []).map((r) => ({ id: r.id || idCurto(), nome: r.nome || '', horario: r.horario || '', obs: r.obs || '', itens: (r.itens || []).map(normalizarItem) })),
+      gruposTrocas: c.trocas && c.trocas.v === 2 && Array.isArray(c.trocas.grupos) ? c.trocas.grupos : [],
+      atualizadoEm: p.atualizado_em || null,
     };
   } else {
     plano = {
       id: null, nome: '', data_plano: hojeISO(), metas: {}, observacoes: '',
       refeicoes: REFEICOES_PADRAO.map(([nome, horario]) => ({ id: idCurto(), nome, horario, obs: '', itens: [] })),
+      gruposTrocas: [],
+      atualizadoEm: null,
     };
   }
   sujo = false;
@@ -213,6 +245,7 @@ function abrirEditor(p) {
   $('p-obs').value = plano.observacoes;
   $('secao-editor').hidden = false;
   renderizarRefeicoes();
+  montarTrocas();
   $('secao-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -247,7 +280,7 @@ function renderizarRefeicoes() {
   atualizarNumeros();
   if (focoNovo) {
     const alvo = linhas.find((l) => l.ri === focoNovo.ri && l.ii === focoNovo.ii);
-    if (alvo) { alvo.entradaG.focus(); alvo.entradaG.select(); }
+    if (alvo) { alvo.entradaQ.focus(); alvo.entradaQ.select(); }
     focoNovo = null;
   }
 }
@@ -288,10 +321,10 @@ function cartaoRefeicao(ref, ri) {
     const tabela = el('table', 'tabela-itens');
     const thead = el('thead');
     const trh = el('tr');
-    ['Alimento', 'Qtd (g)', 'Medida caseira', 'kcal', 'P (g)', 'C (g)', 'L (g)', ''].forEach((t) => trh.append(el('th', null, t)));
+    ['Alimento', 'Quantidade e medida', 'Gramas', 'kcal', 'P (g)', 'C (g)', 'L (g)', ''].forEach((t) => trh.append(el('th', null, t)));
     thead.append(trh);
     const corpo = el('tbody');
-    ref.itens.forEach((it, ii) => corpo.append(linhaItem(ref, ri, it, ii)));
+    ref.itens.forEach((it, ii) => { normalizarItem(it, true); corpo.append(linhaItem(ref, ri, it, ii)); });
     tabela.append(thead, corpo);
     caixa.append(tabela);
     cartao.append(caixa);
@@ -316,35 +349,124 @@ function mover(ri, delta) {
   renderizarRefeicoes();
 }
 
+// Garante os campos novos (quantidade, medida, gramas por medida, trocas). Itens antigos só tinham gramas.
+function normalizarItem(it, noLugar) {
+  const novo = noLugar ? it : { ...it };
+  if (!novo.un) { novo.un = 'g'; novo.qtd = Number(novo.g) || 0; novo.gu = 1; }
+  novo.qtd = Number(novo.qtd) || 0;
+  novo.gu = Number(novo.gu) || (novo.un === 'g' ? 1 : 0);
+  novo.trocas = novo.trocas || '';
+  novo.medida = novo.medida || '';
+  novo.g = Nutricao.gramasDoItem(novo);
+  return novo;
+}
+function novoItem(a) { return normalizarItem({ ref: a.ref, nome: a.n, un: 'g', qtd: 100, gu: 1 }); }
+const valorBR = (v) => (typeof v === 'number' ? String(v).replace('.', ',') : '');
+
+function sugestoesDe(it) {
+  if (!medidasDados) return null;
+  if (!cacheMedidas.has(it.ref)) cacheMedidas.set(it.ref, Nutricao.medidasPara(medidasDados, it.nome, undefined, mapa.get(it.ref)));
+  return cacheMedidas.get(it.ref);
+}
+
 function linhaItem(ref, ri, it, ii) {
   const tr = el('tr');
   const alimento = resolver(it.ref);
-  const tdNome = el('td', 'nome', it.nome);
+
+  // Alimento + "Pode trocar por"
+  const tdNome = el('td', 'nome');
+  tdNome.append(el('div', 'item-nome', it.nome));
   if (!alimento) tdNome.append(el('div', 'aviso-item', 'Alimento não encontrado (foi removido?)'));
+  const trocas = document.createElement('input');
+  trocas.type = 'text'; trocas.maxLength = 600; trocas.value = it.trocas || ''; trocas.className = 'entrada-trocas';
+  trocas.placeholder = 'Pode trocar por: (opcional)';
+  trocas.setAttribute('aria-label', 'Pode trocar por, para ' + it.nome);
+  trocas.addEventListener('input', () => { it.trocas = trocas.value; sujo = true; });
+  tdNome.append(trocas);
+  if (subst) {
+    const bTrocas = el('button', 'btn btn-pequeno btn-trocas', 'Escolher da lista de substituição');
+    bTrocas.type = 'button';
+    bTrocas.addEventListener('click', () => abrirTrocas(it, trocas));
+    tdNome.append(bTrocas);
+  }
   tr.append(tdNome);
 
-  const entradaG = document.createElement('input');
-  entradaG.type = 'text'; entradaG.inputMode = 'decimal'; entradaG.className = 'entrada-g';
-  entradaG.value = it.g ? String(it.g).replace('.', ',') : '';
-  entradaG.setAttribute('aria-label', 'Quantidade em gramas de ' + it.nome);
-  entradaG.addEventListener('input', () => {
-    const v = num(entradaG.value);
-    it.g = Number.isFinite(v) && v > 0 ? v : 0;
-    entradaG.classList.toggle('invalido', entradaG.value.trim() !== '' && !(v > 0));
+  // Quantidade digitada + medida em lista
+  const sug = sugestoesDe(it);
+  const tdQ = el('td', 'cel-qtd');
+  const linhaQ = el('div', 'linha-qtd');
+  const entradaQ = document.createElement('input');
+  entradaQ.type = 'text'; entradaQ.inputMode = 'decimal'; entradaQ.className = 'entrada-g';
+  entradaQ.value = it.qtd > 0 ? valorBR(it.qtd) : '';
+  entradaQ.setAttribute('aria-label', 'Quantidade de ' + it.nome);
+  const sel = document.createElement('select');
+  sel.className = 'sel-medida';
+  sel.setAttribute('aria-label', 'Medida de ' + it.nome);
+  sel.append(new Option('g (gramas)', 'g'));
+  if (sug) sug.medidas.forEach((m) => sel.append(new Option(`${m.tipo} (≈ ${Nutricao.rotuloQuantidade(m.g, 'g')})`, m.tipo)));
+  sel.append(new Option('Outra medida…', '__outra'));
+  let valorSel = 'g';
+  if (it.un && it.un !== 'g') {
+    const igual = sug && sug.medidas.find((m) => m.tipo === it.un && Math.abs(m.g - it.gu) < 0.01);
+    valorSel = igual ? it.un : '__outra';
+  }
+  sel.value = valorSel;
+  linhaQ.append(entradaQ, sel);
+  tdQ.append(linhaQ);
+
+  const cG = el('td', 'num');
+  const cKcal = el('td', 'num'); const cP = el('td', 'num'); const cC = el('td', 'num'); const cL = el('td', 'num');
+
+  entradaQ.addEventListener('input', () => {
+    const v = num(entradaQ.value);
+    it.qtd = Number.isFinite(v) && v > 0 ? v : 0;
+    it.g = Nutricao.gramasDoItem(it);
+    entradaQ.classList.toggle('invalido', entradaQ.value.trim() !== '' && !(v > 0));
     sujo = true;
     atualizarNumeros();
   });
-  const tdG = el('td'); tdG.append(entradaG); tr.append(tdG);
+  // Trocar a medida mantém os gramas e recalcula a quantidade (ex.: 100 g de arroz = 4 colheres de sopa).
+  sel.addEventListener('change', () => {
+    const gAtual = it.g;
+    if (sel.value === 'g') {
+      it.un = 'g'; it.gu = 1; it.qtd = gAtual > 0 ? Math.round(gAtual * 10) / 10 : it.qtd;
+    } else if (sel.value === '__outra') {
+      it.un = 'unidade'; it.qtd = 1; it.gu = gAtual > 0 ? Math.round(gAtual * 10) / 10 : 0;
+    } else {
+      const m = sug.medidas.find((x) => x.tipo === sel.value);
+      it.un = m.tipo; it.gu = m.g; it.qtd = gAtual > 0 ? Math.round((gAtual / m.g) * 10) / 10 : 1;
+    }
+    it.g = Nutricao.gramasDoItem(it);
+    sujo = true;
+    focoNovo = { ri, ii };
+    renderizarRefeicoes();
+  });
 
-  const medida = document.createElement('input');
-  medida.type = 'text'; medida.maxLength = 60; medida.value = it.medida || ''; medida.className = 'entrada-medida';
-  medida.placeholder = 'Ex.: 2 colheres de sopa';
-  medida.setAttribute('aria-label', 'Medida caseira de ' + it.nome);
-  medida.addEventListener('input', () => { it.medida = medida.value; sujo = true; });
-  const tdM = el('td'); tdM.append(medida); tr.append(tdM);
-
-  const cKcal = el('td', 'num'); const cP = el('td', 'num'); const cC = el('td', 'num'); const cL = el('td', 'num');
-  tr.append(cKcal, cP, cC, cL);
+  // Medida própria: nome e gramas por unidade digitados
+  if (valorSel === '__outra') {
+    const outra = el('div', 'medida-outra');
+    const nomeM = document.createElement('input');
+    nomeM.type = 'text'; nomeM.maxLength = 40; nomeM.value = it.un === 'g' ? '' : it.un; nomeM.placeholder = 'Medida (ex.: scoop)';
+    nomeM.setAttribute('aria-label', 'Nome da medida');
+    nomeM.addEventListener('input', () => { it.un = nomeM.value.trim() || 'unidade'; sujo = true; });
+    const guIn = document.createElement('input');
+    guIn.type = 'text'; guIn.inputMode = 'decimal'; guIn.value = it.gu > 0 ? valorBR(it.gu) : ''; guIn.placeholder = 'g por unidade';
+    guIn.setAttribute('aria-label', 'Gramas por unidade da medida');
+    guIn.addEventListener('input', () => {
+      const v = num(guIn.value);
+      it.gu = Number.isFinite(v) && v > 0 ? v : 0;
+      it.g = Nutricao.gramasDoItem(it);
+      guIn.classList.toggle('invalido', guIn.value.trim() !== '' && !(v > 0));
+      sujo = true;
+      atualizarNumeros();
+    });
+    outra.append(nomeM, guIn);
+    tdQ.append(outra);
+  }
+  if (sug) {
+    tdQ.append(el('div', 'ref-medida', (sug.exata ? 'Medidas do IBGE para este alimento' : sug.aproximada ? 'Referência aproximada (IBGE): ' + sug.referencia : 'Medidas (IBGE): ' + sug.referencia)));
+  }
+  tr.append(tdQ, cG, cKcal, cP, cC, cL);
 
   const tdX = el('td', 'acoes');
   const x = el('button', 'btn btn-pequeno btn-perigo', '✕');
@@ -352,7 +474,7 @@ function linhaItem(ref, ri, it, ii) {
   x.addEventListener('click', () => { ref.itens.splice(ii, 1); sujo = true; renderizarRefeicoes(); });
   tdX.append(x); tr.append(tdX);
 
-  linhas.push({ ri, ii, it, entradaG, cKcal, cP, cC, cL });
+  linhas.push({ ri, ii, it, entradaQ, cG, cKcal, cP, cC, cL });
   return tr;
 }
 
@@ -371,7 +493,7 @@ function campoBusca(ref, ri) {
   function marcar() { [...lista.children].forEach((li, i) => li.classList.toggle('ativo', i === ativo)); }
   function escolher(a) {
     if (!a) return;
-    ref.itens.push({ ref: a.ref, nome: a.n, g: 100, medida: '' });
+    ref.itens.push(novoItem(a));
     sujo = true;
     focoNovo = { ri, ii: ref.itens.length - 1 };
     renderizarRefeicoes();
@@ -388,7 +510,7 @@ function campoBusca(ref, ri) {
       const li = el('li');
       li.append(el('span', 'res-nome', a.n));
       const detalhe = typeof a.kcal === 'number' ? fmt(a.kcal, 0) + ' kcal/100 g' : 'sem dados de energia';
-      li.append(el('span', 'res-detalhe', (a.origem === 'proprio' ? 'própria · ' : '') + detalhe));
+      li.append(el('span', 'res-detalhe', (a.origem === 'proprio' ? 'própria · ' : a.origem === 'ibge' ? 'IBGE · ' : 'TACO · ') + detalhe));
       li.addEventListener('mousedown', (e) => { e.preventDefault(); escolher(a); });
       lista.append(li);
       if (i === 0) li.classList.add('ativo');
@@ -415,6 +537,7 @@ function atualizarNumeros() {
   const r = Nutricao.totais(plano.refeicoes, resolver);
 
   linhas.forEach((l) => {
+    l.cG.textContent = l.it.g > 0 ? fmt(l.it.g, Number.isInteger(l.it.g) ? 0 : 1) + ' g' : '—';
     const alimento = resolver(l.it.ref);
     if (!alimento) {
       [l.cKcal, l.cP, l.cC, l.cL].forEach((c) => (c.textContent = '—'));
@@ -739,8 +862,9 @@ async function salvarPlano() {
     conteudo: {
       refeicoes: plano.refeicoes.map((r) => ({
         id: r.id, nome: (r.nome || '').trim() || 'Refeição', horario: r.horario || '', obs: (r.obs || '').trim(),
-        itens: r.itens.map((i) => ({ ref: i.ref, nome: i.nome, g: i.g, medida: (i.medida || '').trim() })),
+        itens: r.itens.map((i) => ({ ref: i.ref, nome: i.nome, qtd: i.qtd, un: i.un, gu: i.gu, g: i.g, trocas: (i.trocas || '').trim(), medida: (i.medida || '').trim() })),
       })),
+      trocas: { grupos: plano.gruposTrocas, v: 2 },
     },
     observacoes: plano.observacoes.trim() || null,
     atualizado_em: new Date().toISOString(),
@@ -763,59 +887,233 @@ async function salvarPlano() {
     return;
   }
   sujo = false;
+  plano.atualizadoEm = new Date().toISOString();
   $('editor-titulo').textContent = 'Editar plano';
   avisar('Plano salvo.');
   await carregarPlanos();
 }
 
-// ---------- Impressão ----------
+// ---------- Lista de substituição ----------
+
+function montarTrocas() {
+  const caixa = $('trocas-grupos');
+  caixa.replaceChildren();
+  if (!subst) { $('cartao-trocas').hidden = true; return; }
+  $('cartao-trocas').hidden = false;
+  subst.grupos.forEach((g) => {
+    const rotulo = el('label', 'check');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = plano.gruposTrocas.includes(g.id);
+    cb.addEventListener('change', () => {
+      plano.gruposTrocas = cb.checked ? [...new Set([...plano.gruposTrocas, g.id])] : plano.gruposTrocas.filter((x) => x !== g.id);
+      sujo = true;
+      previaTrocas();
+    });
+    rotulo.append(cb, document.createTextNode(` ${g.titulo}${g.regra ? ' (' + g.regra.toLowerCase() + ')' : ''}`));
+    caixa.append(rotulo);
+  });
+  previaTrocas();
+}
+
+// Um grupo da lista: título e tabela "alimento → uma porção equivale a".
+function blocoTroca(g, classe) {
+  const bloco = el('div', classe);
+  bloco.append(el('h3', null, g.titulo + (g.regra ? ` (${g.regra.toLowerCase()})` : '')));
+  if (g.texto) {
+    bloco.append(el('p', null, g.texto));
+    return bloco;
+  }
+  const tab = el('table', classe + '-tabela');
+  const trh = el('tr');
+  (g.colunas || ['Alimentos', 'Uma porção equivale a']).forEach((c) => trh.append(el('th', null, c)));
+  const thead = el('thead'); thead.append(trh);
+  const corpo = el('tbody');
+  g.linhas.forEach(([a, b]) => { const tr = el('tr'); tr.append(el('td', null, a), el('td', null, b)); corpo.append(tr); });
+  tab.append(thead, corpo);
+  bloco.append(tab);
+  return bloco;
+}
+
+// ---------- Escolher trocas da lista de substituição (para o "Pode trocar por" de um item) ----------
+let trocasAlvo = null;               // { it, input }
+let trocasMarcadas = new Set();
+
+function grupoSugerido(it) {
+  const palavra = Nutricao.normalizar(it.nome).split(/[ ,]+/)[0] || '';
+  if (palavra.length < 3) return '';
+  const radical = palavra.replace(/s$/, '');
+  // Prefere o grupo em que algum alimento COMEÇA pela palavra (arroz → Cereais e tubérculos, não "biscoito de arroz").
+  const g = subst.grupos.find((x) => x.linhas.some(([n]) => Nutricao.normalizar(n).startsWith(radical)))
+    || subst.grupos.find((x) => x.linhas.some(([n]) => Nutricao.normalizar(n).includes(radical)));
+  return g ? g.id : '';
+}
+
+function abrirTrocas(it, input) {
+  if (!subst) return;
+  trocasAlvo = { it, input };
+  trocasMarcadas = new Set();
+  $('trocas-titulo').textContent = 'Escolher trocas para: ' + it.nome;
+  $('trocas-busca').value = '';
+  const sel = $('trocas-grupo');
+  sel.replaceChildren();
+  sel.append(new Option('Todos os grupos', ''));
+  subst.grupos.filter((g) => g.linhas.length).forEach((g) => sel.append(new Option(g.titulo, g.id)));
+  sel.value = grupoSugerido(it);
+  desenharListaTrocas();
+  $('janela-trocas').showModal();
+}
+
+function desenharListaTrocas() {
+  const termo = Nutricao.normalizar($('trocas-busca').value);
+  const gid = $('trocas-grupo').value;
+  const area = $('trocas-lista');
+  area.replaceChildren();
+  subst.grupos.forEach((g) => {
+    if (!g.linhas.length || (gid && g.id !== gid)) return;
+    const linhas = g.linhas.filter(([a, b]) => !termo || Nutricao.normalizar(a + ' ' + b).includes(termo));
+    if (!linhas.length) return;
+    area.append(el('h3', null, g.titulo + (g.regra ? ` (${g.regra.toLowerCase()})` : '')));
+    linhas.forEach(([a, b]) => {
+      const texto = `${a}: ${b}`;
+      const rotulo = el('label', 'check linha-troca');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = trocasMarcadas.has(texto);
+      cb.addEventListener('change', () => { if (cb.checked) trocasMarcadas.add(texto); else trocasMarcadas.delete(texto); });
+      rotulo.append(cb, document.createTextNode(` ${a} — ${b}`));
+      area.append(rotulo);
+    });
+  });
+  if (!area.children.length) area.append(el('p', 'nota', 'Nenhum alimento encontrado.'));
+}
+
+function adicionarTrocas() {
+  if (!trocasAlvo) return;
+  const { it, input } = trocasAlvo;
+  const atuais = (it.trocas || '').split(';').map((x) => x.trim()).filter(Boolean);
+  const existentes = new Set(atuais.map((x) => x.toLowerCase()));
+  trocasMarcadas.forEach((t) => { if (!existentes.has(t.toLowerCase())) atuais.push(t); });
+  it.trocas = atuais.join('; ').slice(0, 600);
+  input.value = it.trocas;
+  sujo = true;
+  trocasAlvo = null;
+  $('janela-trocas').close();
+}
+
+function previaTrocas() {
+  const area = $('trocas-previa');
+  area.replaceChildren();
+  if (!subst) return;
+  subst.grupos.filter((g) => plano.gruposTrocas.includes(g.id)).forEach((g) => area.append(blocoTroca(g, 'troca-grupo')));
+  if (!area.children.length) area.append(el('p', 'nota', 'Nenhum grupo selecionado.'));
+}
+
+// ---------- Impressão (no formato do plano de exemplo) ----------
+function textoQuantidade(it, mostrarGramas) {
+  const g = it.g > 0 ? it.g : Nutricao.gramasDoItem(it);
+  const gTxt = fmt(g, Number.isInteger(g) ? 0 : 1) + ' g';
+  if (it.un && it.un !== 'g') {
+    const base = Nutricao.rotuloQuantidade(it.qtd, it.un);
+    return mostrarGramas ? `${base} (${gTxt})` : base;
+  }
+  if (it.medida && it.medida.trim()) return mostrarGramas ? `${it.medida.trim()} (${gTxt})` : it.medida.trim();
+  return gTxt;
+}
+
 function imprimir() {
   const antes = sujo;
   lerCabecalho();
   sujo = antes;
-  const incluir = $('chk-nutri').checked;
+  const mostrarNutri = $('chk-nutri').checked;
+  const mostrarGramas = $('chk-gramas').checked;
   const r = Nutricao.totais(plano.refeicoes, resolver);
   const area = $('impressao');
   area.replaceChildren();
+  const inteiro = (v) => fmt(v, 0);
 
-  area.append(el('h1', null, 'Plano alimentar'));
-  const meta = el('p', 'imp-meta');
-  meta.textContent = `${paciente.nome} · ${plano.nome || 'Plano'} · ${plano.data_plano ? dataBR(plano.data_plano) : ''}`;
-  area.append(meta);
-  if (plano.metas.kcal > 0) area.append(el('p', null, `Meta de energia: ${fmt(plano.metas.kcal, 0)} kcal/dia`));
+  // Topo: logotipo à esquerda e, ao lado, título, dados do plano e resumo
+  const topo = el('div', 'imp-topo');
+  const temLogo = !!(perfil && perfil.logo);
+  if (temLogo) {
+    const img = document.createElement('img');
+    img.src = perfil.logo; img.alt = 'Logo'; img.className = 'imp-logo';
+    topo.append(img);
+  }
+  const blocoTopo = el('div', 'imp-bloco');
+  if (perfil && !temLogo) {
+    // sem logotipo, o nome e o contato da profissional aparecem acima do título
+    const linhaProf = [perfil.nome, perfil.especialidade, perfil.crn ? 'CRN ' + perfil.crn : '', perfil.telefone, perfil.email].filter(Boolean).join(' · ');
+    if (linhaProf) blocoTopo.append(el('p', 'imp-prof-linha', linhaProf));
+  }
+  blocoTopo.append(el('p', 'imp-sobre', 'PLANO ALIMENTAR'), el('h1', null, paciente.nome));
+  const atualizado = plano.atualizadoEm ? dataBR(plano.atualizadoEm) : dataBR(hojeISO());
+  blocoTopo.append(el('p', 'imp-meta', [plano.nome ? plano.nome.trim() : '', `Atualizado em ${atualizado}`, `Emitido em ${dataBR(hojeISO())}`].filter(Boolean).join(' · ')));
+  if (mostrarNutri) {
+    const resumo = el('div', 'imp-resumo');
+    [['Energia', inteiro(r.total.kcal) + ' kcal'], ['Proteína', inteiro(r.total.prot) + ' g'], ['Carboidrato', inteiro(r.total.carb) + ' g'], ['Gordura', inteiro(r.total.lip) + ' g']]
+      .forEach(([rot, v]) => { const c = el('div', 'imp-caixa'); c.append(el('span', null, rot), el('strong', null, v)); resumo.append(c); });
+    blocoTopo.append(resumo);
+  }
+  topo.append(blocoTopo);
+  area.append(topo, el('div', 'imp-linha'));
 
+  // Refeições
   plano.refeicoes.forEach((ref, i) => {
-    const bloco = el('div', 'imp-refeicao');
-    bloco.append(el('h2', null, `${ref.horario ? ref.horario + ' · ' : ''}${ref.nome}`));
-    if (ref.itens.length) {
-      const ul = el('ul');
-      ref.itens.forEach((it) => {
-        const qtd = it.medida && it.medida.trim() ? `${it.medida.trim()} (${fmt(it.g, 0)} g)` : `${fmt(it.g, 0)} g`;
-        ul.append(el('li', null, `${it.nome}: ${qtd}`));
-      });
-      bloco.append(ul);
-    } else {
-      bloco.append(el('p', 'nota', '—'));
-    }
-    if (ref.obs) bloco.append(el('p', 'imp-obs', ref.obs));
-    if (incluir && r.porRefeicao[i]) {
+    const bloco = el('section', 'imp-refeicao');
+    const cabRef = el('div', 'imp-refeicao-cab');
+    cabRef.append(el('h2', null, `${ref.horario ? ref.horario + ' · ' : ''}${ref.nome || 'Refeição'}`));
+    if (mostrarNutri && r.porRefeicao[i]) {
       const s = r.porRefeicao[i];
-      bloco.append(el('p', 'imp-sub', `Energia ${fmt(s.kcal, 0)} kcal · P ${fmt(s.prot, 1)} g · C ${fmt(s.carb, 1)} g · L ${fmt(s.lip, 1)} g`));
+      cabRef.append(el('span', 'imp-sub', `${inteiro(s.kcal)} kcal · P ${inteiro(s.prot)} · C ${inteiro(s.carb)} · G ${inteiro(s.lip)}`));
     }
+    bloco.append(cabRef);
+    if (!ref.itens.length) bloco.append(el('p', 'imp-obs', '—'));
+    ref.itens.forEach((it) => {
+      normalizarItem(it, true);
+      const linha = el('div', 'imp-item');
+      const esq = el('div', 'imp-item-esq');
+      esq.append(el('div', 'imp-item-nome', it.nome));
+      if (it.trocas && it.trocas.trim()) esq.append(el('div', 'imp-troca', 'Pode trocar por: ' + it.trocas.trim()));
+      const dir = el('div', 'imp-item-dir');
+      dir.append(el('div', null, textoQuantidade(it, mostrarGramas)));
+      const alimento = resolver(it.ref);
+      if (mostrarNutri && alimento && typeof alimento.kcal === 'number') {
+        dir.append(el('div', 'imp-item-kcal', inteiro(Nutricao.nutrientesDoItem(alimento, it.g).valores.kcal) + ' kcal'));
+      }
+      linha.append(esq, dir);
+      bloco.append(linha);
+    });
+    if (ref.obs) bloco.append(el('p', 'imp-obs', ref.obs));
     area.append(bloco);
   });
 
-  if (incluir) {
-    const t = r.total;
-    const d = Nutricao.distribuicao(t);
-    area.append(el('h2', null, 'Totais do dia'));
-    area.append(el('p', null, `Energia ${fmt(t.kcal, 0)} kcal · Proteínas ${fmt(t.prot, 1)} g (${fmt(d.prot, 0)}%) · Carboidratos ${fmt(t.carb, 1)} g (${fmt(d.carb, 0)}%) · Lipídios ${fmt(t.lip, 1)} g (${fmt(d.lip, 0)}%) · Fibra ${fmt(t.fibra, 1)} g`));
-    if (r.semDados.length) area.append(el('p', 'imp-obs', 'Itens sem dados de energia na TACO (não somados): ' + r.semDados.join('; ') + '.'));
-  }
   if (plano.observacoes && plano.observacoes.trim()) {
-    area.append(el('h2', null, 'Orientações gerais'));
-    area.append(el('p', 'imp-obs', plano.observacoes.trim()));
+    const obs = el('section', 'imp-refeicao');
+    const c = el('div', 'imp-refeicao-cab');
+    c.append(el('h2', null, 'Orientações gerais'));
+    obs.append(c, el('p', 'imp-orient', plano.observacoes.trim()));
+    area.append(obs);
   }
-  area.append(el('p', 'imp-fonte', 'Fonte dos dados nutricionais: ' + tacoMeta.fonte));
+
+  // Lista de substituição (nova página)
+  const grupos = subst ? subst.grupos.filter((g) => plano.gruposTrocas.includes(g.id)) : [];
+  if (grupos.length) {
+    const sec = el('section', 'imp-trocas');
+    sec.append(el('p', 'imp-sobre', 'LISTA DE SUBSTITUIÇÃO'), el('h1', null, subst.titulo || 'Lista de substituição de alimentos'));
+    sec.append(el('p', 'imp-meta', 'Cada alimento pode ser trocado por outro do mesmo grupo, na quantidade indicada. Fonte: ' + subst.fonte + '.'));
+    const grade = el('div', 'imp-trocas-grade');
+    grupos.forEach((g) => grade.append(blocoTroca(g, 'imp-troca-grupo')));
+    sec.append(grade);
+    area.append(sec);
+  }
+
+  const rodape = el('div', 'imp-rodape');
+  rodape.textContent = perfil ? [perfil.nome, perfil.especialidade, perfil.crn ? 'CRN ' + perfil.crn : '', perfil.telefone, perfil.email].filter(Boolean).join(' · ') : 'Plano alimentar';
+  area.append(rodape);
+  // O navegador usa o título da página como nome do arquivo ao salvar em PDF.
+  const tituloAntes = document.title;
+  document.title = `Plano alimentar - ${paciente.nome}`;
   window.print();
+  document.title = tituloAntes;
 }

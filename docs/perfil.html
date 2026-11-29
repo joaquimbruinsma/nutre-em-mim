@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Meu perfil | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html" aria-current="page">Meu perfil</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div class="pagina-cabeca">
+      <div>
+        <h1>Meu perfil</h1>
+        <p class="total">Esses dados aparecem no cabeçalho e no rodapé do plano alimentar impresso.</p>
+      </div>
+    </div>
+
+    <div id="erro" class="mensagem-erro" role="alert"></div>
+    <div id="ok" class="mensagem-ok" role="status"></div>
+
+    <section class="cartao">
+      <form id="form-perfil" novalidate autocomplete="off">
+        <div class="grade-2">
+          <div class="campo">
+            <label for="p-nome">Nome profissional</label>
+            <input id="p-nome" type="text" maxlength="120" placeholder="Ex.: Monique Maiara">
+          </div>
+          <div class="campo">
+            <label for="p-esp">Título ou especialidade</label>
+            <input id="p-esp" type="text" maxlength="120" placeholder="Ex.: Nutrição">
+          </div>
+        </div>
+        <div class="grade-3">
+          <div class="campo">
+            <label for="p-crn">CRN (opcional)</label>
+            <input id="p-crn" type="text" maxlength="30" placeholder="Ex.: 2/12345">
+          </div>
+          <div class="campo">
+            <label for="p-tel">Telefone</label>
+            <input id="p-tel" type="text" maxlength="40" placeholder="(51) 99999-9999">
+          </div>
+          <div class="campo">
+            <label for="p-email">E-mail</label>
+            <input id="p-email" type="email" maxlength="120">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="p-logo">Logotipo</label>
+          <input id="p-logo" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="nota">A imagem é reduzida automaticamente para caber no cabeçalho.</p>
+          <div class="logo-previa">
+            <img id="logo-img" alt="Pré-visualização do logotipo" hidden>
+            <button type="button" id="btn-remover-logo" class="btn btn-pequeno btn-perigo" hidden>Remover logotipo</button>
+          </div>
+        </div>
+
+        <div class="linha-botoes">
+          <button type="submit" id="btn-salvar" class="btn btn-primario">Salvar perfil</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/perfil.js"></script>
+</body>
+</html>

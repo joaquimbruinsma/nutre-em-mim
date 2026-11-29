@@ -1,0 +1,476 @@
+{
+ "titulo": "Lista básica de substituição de alimentos",
+ "fonte": "Nutrição – Saúde Univates",
+ "grupos": [
+  {
+   "id": "g1",
+   "titulo": "Pães e cereais",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Aveia em flocos/farelo (30g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Quinoa (30g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Barra de cereal light (50g)",
+     "2 unidades"
+    ],
+    [
+     "Barra de cereal nuts (40g)",
+     "1 unidade"
+    ],
+    [
+     "Biscoitos de arroz (30g)",
+     "13 biscoitos"
+    ],
+    [
+     "Biscoito de leite/cookies/cream cracker (30g)",
+     "6 unidades"
+    ],
+    [
+     "Bolo de milho (50g)",
+     "1 fatia"
+    ],
+    [
+     "Granola (30g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Goma de tapioca (60g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Polvilho azedo (40g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Pão francês branco/integral (50g)",
+     "1 unidade"
+    ],
+    [
+     "Pão de forma branco (50g)",
+     "2 fatias"
+    ],
+    [
+     "Pão de forma integral (50g)",
+     "2 fatias"
+    ],
+    [
+     "Pão de forma de milho (50g)",
+     "1 fatia média"
+    ],
+    [
+     "Pão caseiro integral (45g)",
+     "1 fatia média"
+    ],
+    [
+     "Pinhão cozido (75g)",
+     "20 unidades"
+    ],
+    [
+     "Torradinha de fibras (35g)",
+     "4 unidades"
+    ]
+   ]
+  },
+  {
+   "id": "g2",
+   "titulo": "Cereais e tubérculos",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Arroz branco/integral cozido (100g)",
+     "4 colheres de sopa"
+    ],
+    [
+     "Aipim cozido (100g)",
+     "4 colheres de sopa"
+    ],
+    [
+     "Batata inglesa cozida (250g)",
+     "2 unidades pequenas"
+    ],
+    [
+     "Batata doce cozida (150g)",
+     "1 fatia média"
+    ],
+    [
+     "Macarrão cozido (80g)",
+     "1 pegador cheio"
+    ],
+    [
+     "Milho verde (130g)",
+     "1 xícara de chá/1 espiga"
+    ],
+    [
+     "Polenta sem molho (50g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Purê de batata (100g)",
+     "2 colheres de servir"
+    ]
+   ]
+  },
+  {
+   "id": "g3",
+   "titulo": "Verduras e legumes",
+   "regra": "À vontade",
+   "colunas": [
+    "Alimentos"
+   ],
+   "texto": "Alface, couve manteiga, espinafre, repolho, berinjela, brócolis, couve-flor, abóbora, abobrinha, beterraba cozida/crua, cenoura cozida/crua, chuchu, vagem…",
+   "linhas": []
+  },
+  {
+   "id": "g4",
+   "titulo": "Frutas",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Abacate (90g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Abacaxi (180g)",
+     "2 rodelas médias"
+    ],
+    [
+     "Acerola (280g)",
+     "40 unidades"
+    ],
+    [
+     "Ameixa-preta seca (40g)",
+     "6 unidades"
+    ],
+    [
+     "Ameixa vermelha (170g)",
+     "3 unidades pequenas"
+    ],
+    [
+     "Amora (180g)",
+     "45 unidades"
+    ],
+    [
+     "Banana (86g)",
+     "1 unidade"
+    ],
+    [
+     "Bergamota 200g",
+     "2 unidades"
+    ],
+    [
+     "Caqui (120g)",
+     "1 unidade"
+    ],
+    [
+     "Damasco seco (32g)",
+     "4 unidades"
+    ],
+    [
+     "Figo (180g)",
+     "3 unidades"
+    ],
+    [
+     "Fruta-do-conde (100g)",
+     "1 unidade"
+    ],
+    [
+     "Goiaba (150g)",
+     "1 unidade"
+    ],
+    [
+     "Jabuticaba (150g)",
+     "30 unidades"
+    ],
+    [
+     "Kiwi (180g)",
+     "2 unidades"
+    ],
+    [
+     "Laranja (180g)",
+     "1 unidade"
+    ],
+    [
+     "Maçã (150g)",
+     "1 unidade média"
+    ],
+    [
+     "Mamão formosa (190g)",
+     "1 fatia grande"
+    ],
+    [
+     "Manga (110g)",
+     "1 unidade"
+    ],
+    [
+     "Melancia (280g)",
+     "2 fatias"
+    ],
+    [
+     "Melão (300g)",
+     "3 fatias"
+    ],
+    [
+     "Morango (330g)",
+     "10 unidades grandes"
+    ],
+    [
+     "Nectarina (200g)",
+     "2 unidades"
+    ],
+    [
+     "Pera (140g)",
+     "1 unidade pequena"
+    ],
+    [
+     "Pêssego (240g)",
+     "2 unidades"
+    ],
+    [
+     "Pitanga (220g)",
+     "40 unidades"
+    ],
+    [
+     "Uva comum (100g)",
+     "1 cacho pequeno"
+    ],
+    [
+     "Uva passa (36g)",
+     "2 colheres de sopa rasa"
+    ]
+   ]
+  },
+  {
+   "id": "g5",
+   "titulo": "Feijões",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Ervilha seca cozida (80g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Feijão preto cozido (80g)",
+     "1 concha média rasa"
+    ],
+    [
+     "Grão-de-bico cozido (52g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Lentilha cozida (48g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Soja cozida (35g)",
+     "1 colher de servir rasa"
+    ]
+   ]
+  },
+  {
+   "id": "g6",
+   "titulo": "Carnes e ovos",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Atum enlatado ao natural (180g - drenado)",
+     "1e ½ unidade"
+    ],
+    [
+     "Atum enlatado ao óleo (100g)",
+     "5 colheres de sopa"
+    ],
+    [
+     "Bife grelhado (100g)",
+     "1 unidade ou 5 colheres de sopa"
+    ],
+    [
+     "Carne moída refogada (100g)",
+     "5 colheres de sopa"
+    ],
+    [
+     "Frango assado/grelhado (100g)",
+     "1 bife ou 1 coxa grande ou 1 sobrecoxa"
+    ],
+    [
+     "Peixe linguado cozido (200g)",
+     "2 filés"
+    ],
+    [
+     "Ovo de galinha cozido (100g)",
+     "2 unidades"
+    ],
+    [
+     "Porco lombo assado (100g)",
+     "1 bisteca"
+    ],
+    [
+     "Sardinha enlatada com óleo (125g)",
+     "1 unidade"
+    ]
+   ]
+  },
+  {
+   "id": "g7",
+   "titulo": "Lácteos",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Iogurte desnatado natural (330ml)",
+     "2 unidades comerciais"
+    ],
+    [
+     "Iogurte integral natural (165ml)",
+     "1 unidade comercial"
+    ],
+    [
+     "Leite integral longa vida (200ml)",
+     "1 copo americano"
+    ],
+    [
+     "Leite semidesnatado longa vida (200ml)",
+     "1 copo americano"
+    ],
+    [
+     "Leite desnatado longa vida (400ml)",
+     "2 copos americanos"
+    ],
+    [
+     "Leite sem lactose integral (200ml)",
+     "1 copo americano"
+    ],
+    [
+     "Leite em pó integral (26g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Leite em pó desnatado (30g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Queijo prato tradicional (20g)",
+     "1 fatia"
+    ],
+    [
+     "Queijo prato light (40g)",
+     "2 fatias"
+    ],
+    [
+     "Ricota (60g)",
+     "2 fatias"
+    ],
+    [
+     "Creme de ricota tradicional (60g)",
+     "3 colheres de sopa"
+    ],
+    [
+     "Creme de ricota light (80g)",
+     "4 colheres de sopa"
+    ],
+    [
+     "Requeijão (60g)",
+     "2 colheres de sopa"
+    ],
+    [
+     "Requeijão light (75g)",
+     "3 colheres de sopa"
+    ]
+   ]
+  },
+  {
+   "id": "g8",
+   "titulo": "Oleaginosas",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Pasta de amendoim integral (15g)",
+     "1 colher de sopa"
+    ],
+    [
+     "Amendoim (20g)",
+     "20 unidades"
+    ],
+    [
+     "Amêndoa (20g)",
+     "20 unidades"
+    ],
+    [
+     "Castanha de caju torrada (20g)",
+     "5 unidades médias"
+    ],
+    [
+     "Castanha do Brasil/Pará (18g)",
+     "3 unidades grande"
+    ],
+    [
+     "Noz (20g)",
+     "5 unidades inteiras"
+    ]
+   ]
+  },
+  {
+   "id": "g9",
+   "titulo": "Sementes",
+   "regra": "uma porção",
+   "colunas": [
+    "Alimentos",
+    "Uma porção equivale a"
+   ],
+   "linhas": [
+    [
+     "Abóbora (15g)",
+     "1 colher de sopa"
+    ],
+    [
+     "Chia (15g)",
+     "1 colher de sopa"
+    ],
+    [
+     "Gergelim (15g)",
+     "1 colher de sopa"
+    ],
+    [
+     "Girassol (15g)",
+     "1 colher de sopa"
+    ],
+    [
+     "Linhaça (15g)",
+     "1 colher de sopa"
+    ]
+   ]
+  }
+ ]
+}

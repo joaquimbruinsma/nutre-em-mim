@@ -13,11 +13,12 @@
     <nav aria-label="Principal">
       <a class="link-nav" href="pacientes.html">Pacientes</a>
       <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
       <button id="btn-sair" class="btn btn-pequeno">Sair</button>
     </nav>
   </header>
 
-  <main class="pagina">
+  <main class="pagina larga">
     <div id="erro-pagina" class="mensagem-erro" role="alert"></div>
 
     <div id="conteudo" hidden>
@@ -77,19 +78,54 @@
           <aside id="painel" class="cartao painel-totais" aria-label="Totais do plano"></aside>
         </div>
 
+        <div class="cartao" id="cartao-trocas">
+          <h2>Lista de substituição de alimentos</h2>
+          <p class="nota">Por padrão a lista completa <strong>não</strong> sai no PDF: o que sai são só as trocas escolhidas em cada alimento (campo “Pode trocar por”, com o botão “Escolher da lista de substituição”). Se quiser entregar a lista completa, marque os grupos abaixo e eles serão impressos em uma página à parte.</p>
+          <div id="trocas-grupos" class="trocas-grupos"></div>
+          <details class="detalhes-micro">
+            <summary>Ver a lista selecionada</summary>
+            <div id="trocas-previa"></div>
+          </details>
+        </div>
+
         <div class="cartao">
           <div class="linha-botoes">
             <button id="btn-salvar-plano" class="btn btn-primario">Salvar plano</button>
             <button id="btn-imprimir" class="btn">Imprimir / salvar em PDF</button>
             <button id="btn-fechar" class="btn">Fechar editor</button>
           </div>
-          <label class="check"><input id="chk-nutri" type="checkbox"> Incluir os valores nutricionais na impressão</label>
+          <label class="check"><input id="chk-nutri" type="checkbox" checked> Mostrar energia e macronutrientes na impressão</label>
+          <label class="check"><input id="chk-gramas" type="checkbox"> Mostrar o peso em gramas junto das medidas caseiras</label>
+          <p class="nota" id="dica-impressao">Dica: na janela de impressão, escolha “Salvar como PDF”, abra “Mais definições” e desmarque <strong>“Cabeçalhos e rodapés”</strong>. É o navegador que imprime o endereço da página e o título no topo e no pé da folha, e essa opção os remove.</p>
         </div>
       </section>
 
       <p class="fonte-tabela" id="fonte-taco"></p>
     </div>
   </main>
+
+  <!-- Escolher trocas da lista de substituição -->
+  <dialog id="janela-trocas">
+    <div class="dialogo-corpo">
+      <h2 id="trocas-titulo">Escolher trocas</h2>
+      <p class="nota">Marque os alimentos da lista de substituição que podem entrar no “Pode trocar por” deste item. Depois você ainda pode editar o texto.</p>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="trocas-busca">Buscar</label>
+          <input id="trocas-busca" type="search" placeholder="Ex.: batata, iogurte">
+        </div>
+        <div class="campo">
+          <label for="trocas-grupo">Grupo</label>
+          <select id="trocas-grupo"></select>
+        </div>
+      </div>
+      <div id="trocas-lista" class="trocas-lista"></div>
+    </div>
+    <div class="dialogo-rodape">
+      <button type="button" id="btn-trocas-cancelar" class="btn">Cancelar</button>
+      <button type="button" id="btn-trocas-adicionar" class="btn btn-primario">Adicionar ao item</button>
+    </div>
+  </dialog>
 
   <!-- Valores de referência -->
   <dialog id="janela-ref">

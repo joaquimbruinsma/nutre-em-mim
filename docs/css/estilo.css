@@ -151,19 +151,6 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .fonte-tabela{color:var(--suave);font-size:.85rem;margin-top:1.5rem}
 .so-impressao{display:none}
 @media (max-width:980px){.layout-plano{grid-template-columns:1fr}.painel-totais{position:static}}
-@media print{
-  body{background:#fff}
-  body > *:not(#impressao){display:none!important}
-  #impressao{display:block!important;color:#000;font-family:var(--fonte-texto);font-size:11pt;line-height:1.4}
-  #impressao h1{font-size:22pt;margin:0 0 .2rem}
-  #impressao h2{font-size:13pt;margin:1rem 0 .3rem;border-bottom:1px solid #999;padding-bottom:.15rem}
-  #impressao ul{margin:.2rem 0 .4rem 1.1rem;padding:0}
-  #impressao .imp-meta{color:#333;margin:0 0 .8rem}
-  #impressao .imp-refeicao{break-inside:avoid}
-  #impressao .imp-obs{font-style:italic;color:#333;margin:.2rem 0}
-  #impressao .imp-sub{color:#333;font-size:10pt;margin:.2rem 0 .6rem}
-  #impressao .imp-fonte{color:#555;font-size:9pt;margin-top:1.5rem}
-}
 
 /* ---- Resumo de nutrientes (gráfico, metas e valores de referência) ---- */
 .mensagem-ok{background:var(--verde-claro);color:var(--verde-escuro);padding:.6rem .8rem;border-radius:var(--raio);margin-bottom:1rem;font-size:.95rem}
@@ -200,3 +187,75 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .barra-macros .barra-lip{background:#E39B1F}
 .btn-esquerda{margin-right:auto}
 @media (max-width:980px){.layout-plano{grid-template-columns:1fr}}
+
+/* ---- Plano alimentar: página larga, medidas e impressão no novo formato ---- */
+.pagina.larga{max-width:1640px;padding-left:1.25rem;padding-right:1.25rem}
+.layout-plano{grid-template-columns:minmax(0,1fr) 420px}
+.tabela-itens{min-width:760px}
+.item-nome{font-weight:600}
+.entrada-trocas{width:100%;margin-top:.35rem;padding:.3rem .5rem;border:1px solid var(--linha);border-radius:8px;font-size:.85rem;background:#fff}
+.cel-qtd{min-width:290px}
+.linha-qtd{display:flex;gap:.4rem;align-items:center}
+.sel-medida{flex:1;min-width:150px;padding:.4rem .5rem;border:1px solid var(--linha);border-radius:8px;background:#fff}
+.medida-outra{display:flex;gap:.4rem;margin-top:.35rem}
+.medida-outra input{flex:1;min-width:0;padding:.35rem .5rem;border:1px solid var(--linha);border-radius:8px;background:#fff}
+.medida-outra input.invalido{border-color:var(--perigo);background:var(--perigo-claro)}
+.ref-medida{margin-top:.25rem;font-size:.76rem;color:var(--suave)}
+.trocas-grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.2rem 1.2rem;margin-bottom:.8rem}
+.troca-grupo{margin-bottom:1rem}
+.troca-grupo-tabela{min-width:0;font-size:.9rem}
+.logo-previa{display:flex;align-items:center;gap:1rem;margin-top:.4rem}
+.logo-previa img{max-width:160px;max-height:110px;border:1px solid var(--linha);border-radius:8px;padding:.3rem;background:#fff}
+.gasto-cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;margin:.6rem 0}
+.gasto-cartao{background:var(--fundo);border:1px solid var(--linha);border-radius:14px;padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.2rem}
+.gasto-rotulo{color:var(--suave);font-size:.9rem}
+.gasto-valor{font-size:1.9rem;font-family:var(--fonte-titulo)}
+
+@page{size:A4;margin:14mm 14mm 18mm}
+@media print{
+  body{background:#fff}
+  body > *:not(#impressao){display:none!important}
+  #impressao{display:block!important;color:#1f2933;font-family:var(--fonte-texto);font-size:10.5pt;line-height:1.35}
+  #impressao h1{font-family:var(--fonte-texto);font-size:22pt;font-weight:700;margin:0 0 4px}
+  #impressao h2{font-family:var(--fonte-texto)}
+  .imp-topo{display:flex;align-items:flex-start;gap:22px}
+  .imp-logo{width:30mm;height:auto;max-height:38mm;object-fit:contain;flex-shrink:0}
+  .imp-bloco{flex:1;min-width:0}
+  .imp-bloco .imp-meta{margin-bottom:12px}
+  .imp-bloco .imp-resumo{margin-bottom:0}
+  .imp-prof-linha{color:#6b7280;font-size:9pt;margin:0 0 6px}
+  .imp-linha{height:2px;background:#e5e7eb;margin:14px 0 18px;position:relative}
+  .imp-linha::before{content:"";position:absolute;left:0;top:0;width:90px;height:2px;background:#3b4a5e}
+  .imp-sobre{letter-spacing:.22em;font-size:8.5pt;font-weight:700;color:#475569;margin:0 0 4px}
+  .imp-meta{color:#6b7280;font-size:9.5pt;margin:0 0 14px}
+  .imp-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+  .imp-caixa{background:#f3f4f6;border-radius:8px;text-align:center;padding:8px 4px}
+  .imp-caixa span{display:block;color:#6b7280;font-size:8.5pt}
+  .imp-caixa strong{font-size:13pt}
+  .imp-refeicao{break-inside:avoid;margin-bottom:16px}
+  .imp-refeicao-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #e5e7eb;padding-bottom:5px;margin-bottom:2px}
+  #impressao .imp-refeicao-cab h2{margin:0;border:none;padding:0;font-size:10pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#475569}
+  .imp-sub{color:#6b7280;font-size:8.5pt;white-space:nowrap}
+  .imp-item{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #eceff1;break-inside:avoid}
+  .imp-item-nome{font-weight:700}
+  .imp-troca{color:#6b7280;font-size:9pt}
+  .imp-item-dir{text-align:right;flex-shrink:0}
+  .imp-item-kcal{color:#6b7280;font-size:9pt}
+  .imp-obs,.imp-orient{color:#374151;font-style:italic;margin:6px 0 0}
+  .imp-orient{font-style:normal;white-space:pre-wrap}
+  .imp-trocas{break-before:page}
+  .imp-trocas-grade{column-count:2;column-gap:20px}
+  .imp-troca-grupo{break-inside:avoid;margin-bottom:12px}
+  #impressao .imp-troca-grupo h3{font-family:var(--fonte-texto);font-size:10pt;font-weight:700;margin:0 0 4px;color:#475569}
+  .imp-troca-grupo-tabela{width:100%;min-width:0;border-collapse:collapse;font-size:8.5pt}
+  .imp-troca-grupo-tabela th,.imp-troca-grupo-tabela td{border:0;border-bottom:1px solid #eceff1;padding:3px 4px;text-align:left;background:none}
+  .imp-troca-grupo-tabela th{color:#6b7280;font-weight:600}
+  .imp-fonte{color:#6b7280;font-size:8pt;margin-top:18px}
+  .imp-rodape{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #e5e7eb;padding-top:4px;font-size:8.5pt;color:#6b7280;text-align:center}
+}
+
+/* ---- Escolher trocas da lista de substituição ---- */
+.btn-trocas{margin-top:.35rem}
+.trocas-lista{max-height:46vh;overflow:auto;border:1px solid var(--linha);border-radius:var(--raio);padding:.4rem .9rem .8rem}
+.trocas-lista h3{margin:1rem 0 .4rem}
+.linha-troca{margin-bottom:.35rem;align-items:flex-start}

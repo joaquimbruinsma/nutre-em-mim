@@ -54,6 +54,11 @@
     return a;
   }
 
+  // Alimentos da tabela de composição do IBGE (POF 2008-2009): { id, n, cod, pr: [preparos], kcal, prot, ... }
+  function prepararIbge(lista) {
+    return lista.map((a) => ({ ...a, ref: 'ibge:' + a.id, origem: 'ibge', _b: normalizar(a.n) }));
+  }
+
   // Todas as palavras digitadas precisam aparecer no nome. Quem começa com a 1ª palavra vem antes.
   function buscar(indice, termo, limite = 12) {
     const palavras = normalizar(termo).split(' ').filter(Boolean);
@@ -66,7 +71,7 @@
       else if (a._b.includes(' ' + palavras[0]) || a._b.includes(', ' + palavras[0])) pontos = 1;
       achados.push({ a, pontos });
     }
-    achados.sort((x, y) => x.pontos - y.pontos || x.a.n.length - y.a.n.length || x.a.n.localeCompare(y.a.n, 'pt-BR'));
+    achados.sort((x, y) => x.pontos - y.pontos || (x.a.origem === 'ibge' ? 1 : 0) - (y.a.origem === 'ibge' ? 1 : 0) || x.a.n.length - y.a.n.length || x.a.n.localeCompare(y.a.n, 'pt-BR'));
     return achados.slice(0, limite).map((x) => x.a);
   }
 
@@ -109,6 +114,163 @@
   }
 
 
+
+  // ---------- Medidas caseiras (IBGE, POF 2008-2009) ----------
+  const STOP = new Set(['de', 'da', 'do', 'das', 'dos', 'com', 'sem', 'em', 'e', 'a', 'o', 'as', 'os', 'para', 'tipo', 'ou']);
+  const PREPARO_PALAVRA = {
+    cru: 1, crua: 1, crus: 1, cruas: 1, cozido: 2, cozida: 2, cozidos: 2, cozidas: 2,
+    grelhado: 3, grelhada: 3, grelhados: 3, grelhadas: 3, assado: 4, assada: 4, assados: 4, assadas: 4,
+    frito: 5, frita: 5, fritos: 5, fritas: 5, empanado: 6, empanada: 6, refogado: 7, refogada: 7,
+  };
+  // Radical simples, só para casar singular/plural e masculino/feminino (banana/bananas, cozido/cozida).
+  function radical(p) {
+    let t = p;
+    if (t.length > 3 && t.endsWith('s')) t = t.slice(0, -1);
+    if (t.length > 3 && /[ao]$/.test(t)) t = t.slice(0, -1);
+    return t;
+  }
+  // Palavras que qualificam o produto sem mudar o alimento (não contam como diferença).
+  const NEUTRAS = new Set(['organico', 'nao', 'especificado', 'industrializado', 'qualquer', 'marca', 'tipo', 'light', 'diet', 'comum', 'todos', 'etc', 'natural'].map(radical));
+  // Nomes diferentes para o mesmo alimento (pão francês = pão de sal; frango = galinha), já em radical.
+  const SINONIMOS = { frances: 'sal', frango: 'galinh', galinha: 'frang' };
+
+  function tokensDe(nome) {
+    const norm = normalizar(nome).replace(/[´'"\-]/g, ' ');
+    const fora = norm.replace(/\([^)]*\)/g, ' ');   // nome sem o que está entre parênteses
+    const quebrar = (t) => t.replace(/[(),.\/]/g, ' ').split(' ').filter((w) => w.length >= 2 && !STOP.has(w));
+    const base = new Set();
+    const principal = new Set();
+    let primeiro = null;
+    let preparo = 0;
+    quebrar(norm).forEach((w) => {
+      if (PREPARO_PALAVRA[w]) { preparo = preparo || PREPARO_PALAVRA[w]; return; }
+      const r = radical(w);
+      if (primeiro === null) primeiro = r;
+      base.add(r);
+      if (SINONIMOS[w]) base.add(SINONIMOS[w]);
+    });
+    quebrar(fora).forEach((w) => { if (!PREPARO_PALAVRA[w]) principal.add(radical(w)); });
+    return { base, principal, primeiro, preparo };
+  }
+
+  const LIMITE_MEDIDA = { 'Colher de café': 12, 'Colher de chá': 25, 'Colher de sobremesa': 40, 'Colher de sopa': 90 };
+
+  function prepararMedidas(dados) {
+    return {
+      fonte: dados.fonte,
+      preparos: dados.preparos,
+      tipos: dados.tipos,
+      entradas: dados.entradas.map((e) => {
+        const t = tokensDe(e.n);
+        // Descarta pesos claramente implausíveis para a medida (erros pontuais da tabela de origem).
+        const m = e.m.filter(([ti, g]) => {
+          const max = LIMITE_MEDIDA[dados.tipos[ti]];
+          return !(max && g > max);
+        });
+        return { c: e.c || null, po: e.p, n: e.n, p: e.p === 99 ? t.preparo : e.p, base: t.base, principal: t.principal, primeiro: t.primeiro, m };
+      }).filter((e) => e.m.length),
+    };
+  }
+
+  function pontuar(a, e) {
+    if (!a.primeiro || !e.base.has(a.primeiro)) return -1;
+    let comuns = 0;
+    a.base.forEach((t) => { if (e.base.has(t)) comuns++; });
+    const uniao = a.base.size + e.base.size - comuns;
+    let s = comuns / uniao;
+    if (e.primeiro && !a.base.has(e.primeiro)) s -= 0.3;
+    e.principal.forEach((t) => { if (!a.base.has(t) && !NEUTRAS.has(t)) s -= 0.15; });
+    if (comuns === a.base.size || comuns === e.base.size) s += 0.25;
+    if (a.preparo && e.p) s += a.preparo === e.p ? 0.3 : -0.25;
+    else if (!a.preparo && !e.p) s += 0.1;
+    else if (!a.preparo && e.p) s -= 0.05;
+    return s;
+  }
+
+  // Ordem em que as medidas aparecem na lista (as mais usadas primeiro).
+  const ORDEM_MEDIDAS = ['Unidade', 'Unidade pequena', 'Fatia', 'Colher de sopa', 'Colher de sobremesa', 'Colher de chá', 'Colher de café',
+    'Colher de arroz/servir', 'Concha', 'Escumadeira', 'Pegador', 'Xícara de chá', 'Xícara de café', 'Copo americano', 'Copo médio', 'Copo grande',
+    'Pedaço', 'Porção', 'Prato raso', 'Prato fundo', 'Prato de sobremesa', 'Metade'];
+
+  function ordenarMedidas(lista) {
+    return lista.sort((m1, m2) => {
+      const i1 = ORDEM_MEDIDAS.indexOf(m1.tipo), i2 = ORDEM_MEDIDAS.indexOf(m2.tipo);
+      return (i1 < 0 ? 99 : i1) - (i2 < 0 ? 99 : i2) || m1.tipo.localeCompare(m2.tipo, 'pt-BR');
+    });
+  }
+
+  // Medidas sugeridas para um alimento. Para alimentos do IBGE a ligação é exata, pelo código; para os demais, pelo nome.
+  function medidasPara(med, nomeAlimento, minimo = 0.3, alimento = null) {
+    if (alimento && alimento.origem === 'ibge' && alimento.cod) {
+      const doCodigo = med.entradas.filter((e) => e.c === alimento.cod);
+      const dosPreparos = doCodigo.filter((e) => alimento.pr.includes(e.po));
+      const usar = dosPreparos.length ? dosPreparos : doCodigo;
+      if (usar.length) {
+        const vistos = new Map();
+        usar.forEach((e) => e.m.forEach(([t, g]) => { if (!vistos.has(t)) vistos.set(t, g); }));
+        return { referencia: alimento.n, pontuacao: 1, aproximada: false, exata: true,
+          medidas: ordenarMedidas([...vistos].map(([t, g]) => ({ tipo: med.tipos[t], g }))), alternativas: [] };
+      }
+    }
+    const a = tokensDe(nomeAlimento);
+    const pontuadas = [];
+    med.entradas.forEach((e) => {
+      const s = pontuar(a, e);
+      if (s >= minimo) pontuadas.push({ e, s });
+    });
+    if (!pontuadas.length) return null;
+    pontuadas.sort((x, y) => y.s - x.s || x.e.n.length - y.e.n.length);
+    const montar = (x) => {
+      const lista = ordenarMedidas(x.e.m.map(([t, g]) => ({ tipo: med.tipos[t], g })));
+      const prep = x.e.p && med.preparos ? med.preparos[String(x.e.p)] : '';
+      return { referencia: x.e.n + (prep ? ` (${prep})` : ''), pontuacao: x.s, medidas: lista };
+    };
+    const melhor = montar(pontuadas[0]);
+    melhor.aproximada = pontuadas[0].s < 0.6;
+    melhor.alternativas = pontuadas.slice(1, 4).map(montar);
+    return melhor;
+  }
+
+  // ---------- Rótulos de quantidade ("4 colheres de sopa") ----------
+  const PLURAL_MEDIDA = {
+    'colher de arroz/servir': 'colheres de arroz/servir', 'colher de café': 'colheres de café', 'colher de chá': 'colheres de chá',
+    'colher de sobremesa': 'colheres de sobremesa', 'colher de sopa': 'colheres de sopa', 'copo americano': 'copos americanos',
+    'copo de cafezinho': 'copos de cafezinho', 'copo de requeijão': 'copos de requeijão', 'copo grande': 'copos grandes', 'copo médio': 'copos médios',
+    'copo tulipa': 'copos tulipa', 'prato de sobremesa': 'pratos de sobremesa', 'prato fundo': 'pratos fundos', 'prato raso': 'pratos rasos',
+    'ponta de faca': 'pontas de faca', 'unidade pequena': 'unidades pequenas', 'xícara de café': 'xícaras de café', 'xícara de chá': 'xícaras de chá',
+  };
+  function pluralizar(nome) {
+    const baixo = nome.toLowerCase().trim();
+    if (PLURAL_MEDIDA[baixo]) return PLURAL_MEDIDA[baixo];
+    const [primeira, ...resto] = baixo.split(' ');
+    let p = primeira;
+    if (p.endsWith('ão')) p = p.slice(0, -2) + 'ões';
+    else if (p.endsWith('r') || p.endsWith('z')) p += 'es';
+    else if (p.endsWith('s')) p = p;
+    else if (p.endsWith('m')) p = p.slice(0, -1) + 'ns';
+    else p += 's';
+    return [p, ...resto].join(' ');
+  }
+  function numeroBR(v, casas = 2) {
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: casas });
+  }
+  // "4 colheres de sopa", "1 unidade", "100 g". Até 1 usa o singular.
+  function rotuloQuantidade(qtd, un) {
+    if (!(qtd > 0)) return '';
+    if (!un || un === 'g') return `${numeroBR(qtd)} g`;
+    const nome = qtd <= 1 ? un.toLowerCase().trim() : pluralizar(un);
+    return `${numeroBR(qtd)} ${nome}`;
+  }
+  // Gramas de um item: quantidade × gramas por unidade (itens antigos só têm "g").
+  function gramasDoItem(it) {
+    if (!it) return 0;
+    if (it.un) {
+      if (it.un === 'g') return it.qtd > 0 ? it.qtd : 0;
+      return it.qtd > 0 && it.gu > 0 ? Math.round(it.qtd * it.gu * 10) / 10 : 0;
+    }
+    return it.g > 0 ? it.g : 0;   // itens antigos: só "g"
+  }
+
   // Tolerância para considerar o valor do plano "dentro da meta" (10%).
   const TOLERANCIA = 0.10;
   const KCAL_POR_G = { prot: 4, carb: 4, lip: 9 };
@@ -146,7 +308,7 @@
     return { rel, dentro: rel <= TOLERANCIA, direcao: rel <= 0.005 ? 'igual' : (atual < alvo ? 'abaixo' : 'acima') };
   }
 
-  const api = { NUTRIENTES, CHAVES, normalizar, prepararTaco, prepararProprio, buscar, nutrientesDoItem, totais, distribuicao, TOLERANCIA, KCAL_POR_G, alvos, compararMeta };
+  const api = { NUTRIENTES, CHAVES, normalizar, prepararTaco, prepararProprio, buscar, nutrientesDoItem, totais, distribuicao, TOLERANCIA, KCAL_POR_G, alvos, compararMeta, prepararMedidas, medidasPara, prepararIbge, pluralizar, rotuloQuantidade, gramasDoItem };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   raiz.Nutricao = api;
 })(typeof window !== 'undefined' ? window : globalThis);

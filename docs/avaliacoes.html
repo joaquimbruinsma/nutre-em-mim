@@ -59,7 +59,7 @@
           <h3>Circunferências (cm)</h3>
           <div id="grade-circ" class="grade-3"></div>
 
-          <h3>Gordura corporal e gasto energético</h3>
+          <h3>Gordura corporal</h3>
           <div class="grade-3">
             <div class="campo">
               <label for="f-protocolo">Como obter o % de gordura</label>
@@ -69,13 +69,40 @@
               <label for="f-pg">% de gordura (informado)</label>
               <input id="f-pg" type="text" inputmode="decimal" placeholder="Ex.: 24,5">
             </div>
-            <div class="campo">
-              <label for="f-fator">Fator de atividade (opcional)</label>
-              <input id="f-fator" type="text" inputmode="decimal" placeholder="Ex.: 1,4">
-            </div>
           </div>
           <p id="dica-protocolo" class="nota"></p>
-          <p class="nota">Fator de atividade: o gasto total é a TMB × esse fator. Valores usuais vão de 1,2 (sedentário) a 1,9 (muito ativo); a escolha é da nutricionista.</p>
+
+          <h3>Gasto energético</h3>
+          <div class="grade-3">
+            <div class="campo">
+              <label for="g-formula">Fórmula</label>
+              <select id="g-formula"></select>
+            </div>
+            <div class="campo">
+              <label for="g-peso">Peso usado (kg)</label>
+              <input id="g-peso" type="text" inputmode="decimal" placeholder="Igual ao da avaliação">
+            </div>
+            <div class="campo">
+              <label for="g-altura">Altura (cm)</label>
+              <input id="g-altura" type="text" inputmode="decimal" placeholder="Igual à da avaliação">
+            </div>
+          </div>
+          <div class="grade-3">
+            <div class="campo">
+              <label for="g-ajuste">Ajuste para o objetivo (kcal a somar ou tirar do gasto)</label>
+              <input id="g-ajuste" type="text" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="campo">
+              <label for="f-fator">Nível de atividade</label>
+              <select id="f-fator"></select>
+            </div>
+          </div>
+          <div id="gasto-cartoes" class="gasto-cartoes"></div>
+          <p id="gasto-explica" class="nota"></p>
+          <details class="detalhes-micro">
+            <summary>Comparar todas as equações (TMB)</summary>
+            <div id="gasto-comparar"></div>
+          </details>
 
           <div class="campo">
             <label for="f-obs">Observações</label>
@@ -101,7 +128,7 @@
           <table>
             <thead>
               <tr>
-                <th>Data</th><th>Peso (kg)</th><th>IMC</th><th>% gordura</th><th>MLG (kg)</th>
+                <th>Data</th><th>Peso (kg)</th><th>IMC</th><th>% gordura</th><th>MLG (kg)</th><th>GET (kcal)</th>
                 <th><span class="so-leitor">Ações</span></th>
               </tr>
             </thead>
