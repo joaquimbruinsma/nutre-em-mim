@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Backup | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html" aria-current="page">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div class="pagina-cabeca">
+      <div>
+        <h1>Backup</h1>
+        <p class="total">Cópia de segurança de pacientes, avaliações, planos, alimentos próprios e perfil, criptografada com uma senha.</p>
+      </div>
+    </div>
+
+    <div id="msg-erro" class="mensagem-erro" role="alert"></div>
+    <div id="msg-ok" class="mensagem-ok" role="status"></div>
+
+    <section class="cartao">
+      <h2>Backup automático</h2>
+      <p id="status-texto" class="explica">Carregando...</p>
+      <p id="status-aviso" class="aviso-calculo" hidden></p>
+      <p class="nota">O backup automático roda todos os dias em um repositório privado do GitHub e guarda os arquivos por 90 dias. Para pegar um arquivo, abra o repositório de backup no GitHub, entre em Actions, escolha uma execução e baixe o arquivo em “Artifacts”.</p>
+    </section>
+
+    <section class="cartao">
+      <h2>Baixar um backup agora</h2>
+      <p class="explica">Cria um arquivo <code>.nembak</code> com os dados atuais. Guarde-o no Google Drive ou em outro lugar seguro.</p>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="bk-senha">Senha do backup</label>
+          <input id="bk-senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+        </div>
+        <div class="campo">
+          <label for="bk-senha2">Repita a senha</label>
+          <input id="bk-senha2" type="password" autocomplete="new-password">
+        </div>
+      </div>
+      <p class="nota"><strong>Anote a senha em um lugar seguro:</strong> sem ela o arquivo não abre. Use a mesma senha configurada no backup automático para ter uma só.</p>
+      <button id="btn-baixar" class="btn btn-primario">Baixar backup agora</button>
+    </section>
+
+    <section class="cartao">
+      <h2>Restaurar um backup</h2>
+      <p class="explica">Grava no sistema os dados de um arquivo <code>.nembak</code>. Registros que já existem com o mesmo identificador são atualizados; nada é apagado. Serve para recuperar o sistema depois de uma perda ou em um projeto novo do Supabase.</p>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="bk-arquivo">Arquivo de backup</label>
+          <input id="bk-arquivo" type="file" accept=".nembak">
+        </div>
+        <div class="campo">
+          <label for="bk-senha-rest">Senha do arquivo</label>
+          <input id="bk-senha-rest" type="password" autocomplete="off">
+        </div>
+      </div>
+      <button id="btn-restaurar" class="btn">Restaurar</button>
+      <p id="progresso" class="nota"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/backup-core.js"></script>
+  <script src="js/backup.js"></script>
+</body>
+</html>
