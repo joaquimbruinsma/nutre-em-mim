@@ -259,3 +259,30 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .trocas-lista{max-height:46vh;overflow:auto;border:1px solid var(--linha);border-radius:var(--raio);padding:.4rem .9rem .8rem}
 .trocas-lista h3{margin:1rem 0 .4rem}
 .linha-troca{margin-bottom:.35rem;align-items:flex-start}
+
+/* ---- Anamnese e agenda de retornos ---- */
+.secao-titulo{margin:1.4rem 0 .6rem;color:var(--verde-escuro);border-bottom:1px solid var(--linha);padding-bottom:.3rem}
+.secao-titulo:first-child{margin-top:0}
+.pergunta-linha{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:.6rem;align-items:start;margin-bottom:.7rem}
+.pergunta-secao{padding:.5rem .6rem;border:1px solid var(--linha);border-radius:8px;background:#fff}
+.pergunta-texto{padding:.5rem .6rem;border:1px solid var(--linha);border-radius:8px;background:#fff;resize:vertical;font:inherit}
+.pergunta-acoes{display:flex;gap:.3rem}
+.resposta-bloco{margin-bottom:1rem}
+.resposta-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;margin-bottom:.3rem}
+.resposta-pergunta{font-weight:600}
+.resposta-pergunta-propria{flex:1;padding:.45rem .6rem;border:1px solid var(--verde);border-radius:8px;background:#fff;font-weight:600}
+.resposta-texto{width:100%;padding:.6rem .8rem;border:1px solid var(--linha);border-radius:var(--raio);background:#fff;resize:vertical;font:inherit}
+.dia-cab{margin:1.2rem 0 .5rem;text-transform:capitalize}
+.tabela-retornos{min-width:640px}
+.tabela-retornos td{padding:.55rem .8rem}
+.hora-retorno{font-weight:700;white-space:nowrap;width:70px}
+.obs-retorno{color:var(--suave);font-size:.85rem;font-weight:400}
+.selo-status{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600}
+.st-agendado{background:#E3ECFB;color:#1E3A8A}
+.st-realizado{background:#DDF3E6;color:#14532D}
+.st-faltou{background:#FBE3DE;color:#8E2C1B}
+.st-cancelado{background:#ECEDEB;color:#4B5563}
+.metrica-alerta{border-color:#EBC9C1;background:#FBF0ED}
+.campo-filtro{margin:0;min-width:220px}
+.campo-filtro select{padding:.55rem .7rem;border:1px solid var(--linha);border-radius:var(--raio);background:#fff}
+@media (max-width:760px){.pergunta-linha{grid-template-columns:1fr}}

@@ -1,0 +1,14 @@
+Módulo de avaliação física — Nutre em Mim
+
+ARQUIVOS NOVOS (copie para dentro do seu projeto):
+  docs/avaliacoes.html
+  docs/js/avaliacoes.js
+  docs/js/calculos.js
+  database/avaliacoes.sql        (rodar no SQL Editor do Supabase)
+
+ARQUIVOS ATUALIZADOS (pode substituir):
+  docs/js/pacientes.js           (ganhou o botão "Avaliações")
+  docs/css/estilo.css            (ganhou os estilos novos)
+
+NÃO FOI INCLUÍDO (para não apagar a sua configuração):
+  docs/js/config.js

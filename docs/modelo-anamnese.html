@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Modelo de anamnese | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="agenda.html">Agenda</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <p><a href="perfil.html">← Voltar para Meu perfil</a></p>
+    <div class="pagina-cabeca">
+      <div>
+        <h1>Modelo de anamnese</h1>
+        <p class="total">Estas perguntas aparecem em toda nova anamnese. Acrescente, edite, reordene ou remova à vontade: as anamneses já feitas não mudam.</p>
+      </div>
+    </div>
+
+    <div id="msg-erro" class="mensagem-erro" role="alert"></div>
+    <div id="msg-ok" class="mensagem-ok" role="status"></div>
+
+    <section class="cartao">
+      <div id="lista-perguntas"></div>
+      <datalist id="secoes"></datalist>
+      <div class="linha-botoes">
+        <button id="btn-adicionar" class="btn">+ Adicionar pergunta</button>
+        <button id="btn-padrao" class="btn">Restaurar modelo padrão</button>
+        <button id="btn-salvar" class="btn btn-primario">Salvar modelo</button>
+      </div>
+      <p id="contagem" class="nota"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/anamnese-padrao.js"></script>
+  <script src="js/modelo-anamnese.js"></script>
+</body>
+</html>

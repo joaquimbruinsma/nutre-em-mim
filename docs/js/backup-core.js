@@ -11,7 +11,9 @@
   const MAGIC = enc.encode('NEMB3');
   const ITERACOES = 200000;
   // Ordem de restauração: quem é referenciado vem antes (avaliações e planos dependem dos pacientes).
-  const TABELAS = ['pacientes', 'alimentos_proprios', 'perfil_profissional', 'avaliacoes', 'planos'];
+  const TABELAS = ['pacientes', 'alimentos_proprios', 'perfil_profissional', 'anamnese_modelo', 'avaliacoes', 'planos', 'anamneses', 'retornos'];
+  // Tabelas em que há uma única linha por usuário: o conflito é resolvido por user_id.
+  const UNICAS_POR_USUARIO = ['perfil_profissional', 'anamnese_modelo'];
 
   const cripto = () => raiz.crypto.subtle;
 
@@ -89,7 +91,7 @@
   async function restaurar(db, conteudo, userId, progresso, tamanhoLote = 200) {
     for (const t of TABELAS) {
       const linhas = (conteudo.tabelas || {})[t] || [];
-      const conflito = t === 'perfil_profissional' ? 'user_id' : 'id';
+      const conflito = UNICAS_POR_USUARIO.includes(t) ? 'user_id' : 'id';
       for (let i = 0; i < linhas.length; i += tamanhoLote) {
         const lote = linhas.slice(i, i + tamanhoLote).map((l) => ({ ...l, user_id: userId }));
         const { error } = await db.from(t).upsert(lote, { onConflict: conflito });

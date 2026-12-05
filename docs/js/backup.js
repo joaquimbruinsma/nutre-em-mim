@@ -21,6 +21,15 @@ function dataHoraBR(iso) {
   return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+async function contagensAtuais() {
+  const atuais = {};
+  for (const t of BackupCore.TABELAS) {
+    const { count, error } = await db.from(t).select('id', { count: 'exact', head: true });
+    atuais[t] = error ? null : count;
+  }
+  return atuais;
+}
+
 async function carregarStatus() {
   const { data, error } = await db.from('backup_status').select('*').order('ultimo_backup', { ascending: false }).limit(1);
   const aviso = $('status-aviso');
@@ -39,10 +48,22 @@ async function carregarStatus() {
   const b = data[0];
   const horas = (Date.now() - Date.parse(b.ultimo_backup)) / 3600000;
   $('status-texto').textContent = `Último backup automático: ${dataHoraBR(b.ultimo_backup)}` + (b.registros !== null && b.registros !== undefined ? ` (${b.registros} registros).` : '.');
-  if (horas > 48) {
-    aviso.textContent = `O último backup foi há ${Math.floor(horas / 24)} dias. Confira a aba Actions do repositório de backup no GitHub: a execução diária pode estar falhando.`;
-    aviso.hidden = false;
+
+  const avisos = [];
+  if (horas > 48) avisos.push(`O último backup foi há ${Math.floor(horas / 24)} dias. Confira a aba Actions do repositório de backup no GitHub: a execução diária pode estar falhando.`);
+
+  // Confere se o backup automático está lendo todas as tabelas (regras do usuário de backup e versão do script).
+  let lidas = null;
+  try { lidas = JSON.parse(b.detalhe); } catch (e) { lidas = null; }
+  if (lidas && typeof lidas === 'object') {
+    const atuais = await contagensAtuais();
+    const faltam = BackupCore.TABELAS.filter((t) => lidas[t] === undefined);
+    if (faltam.length) avisos.push(`O backup automático ainda não inclui: ${faltam.join(', ')}. Atualize o arquivo backup-core.js do repositório de backup e rode o SQL de permissões (atualizacao_4_backup.sql).`);
+    const vazias = BackupCore.TABELAS.filter((t) => lidas[t] === 0 && atuais[t] > 0);
+    if (vazias.length) avisos.push(`O backup automático leu 0 registros de ${vazias.join(', ')}, mas existem dados no sistema. Confira as regras de leitura do usuário de backup (SQL).`);
   }
+  aviso.textContent = avisos.join(' ');
+  aviso.hidden = avisos.length === 0;
 }
 
 function lerSenhaNova() {

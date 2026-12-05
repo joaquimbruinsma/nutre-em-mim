@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Anamnese | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="agenda.html">Agenda</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div id="erro-pagina" class="mensagem-erro" role="alert"></div>
+
+    <div id="conteudo" hidden>
+      <p><a href="pacientes.html">← Voltar para pacientes</a></p>
+      <div class="pagina-cabeca">
+        <div>
+          <h1>Anamnese</h1>
+          <p id="paciente-info" class="total"></p>
+        </div>
+      </div>
+
+      <section id="secao-lista" class="cartao">
+        <div class="cabeca-secao">
+          <h2>Anamneses do paciente</h2>
+          <div class="linha-botoes">
+            <a class="btn" href="modelo-anamnese.html">Editar o modelo de perguntas</a>
+            <button id="btn-nova" class="btn btn-primario">Nova anamnese</button>
+          </div>
+        </div>
+        <div class="tabela-caixa">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Título</th><th>Respondidas</th><th><span class="so-leitor">Ações</span></th></tr>
+            </thead>
+            <tbody id="lista"></tbody>
+          </table>
+          <div id="vazio" class="vazio" hidden>Nenhuma anamnese ainda. Clique em “Nova anamnese” para começar com as perguntas do seu modelo.</div>
+        </div>
+      </section>
+
+      <section id="secao-editor" hidden>
+        <div class="cartao">
+          <h2 id="editor-titulo">Nova anamnese</h2>
+          <div id="erro-anam" class="mensagem-erro" role="alert"></div>
+          <div class="grade-2">
+            <div class="campo">
+              <label for="a-data">Data</label>
+              <input id="a-data" type="date">
+            </div>
+            <div class="campo">
+              <label for="a-titulo">Título (opcional)</label>
+              <input id="a-titulo" type="text" maxlength="120" placeholder="Ex.: Primeira consulta">
+            </div>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <div id="perguntas"></div>
+          <button id="btn-propria" class="btn">+ Pergunta só para este paciente</button>
+        </div>
+
+        <div class="cartao">
+          <div class="linha-botoes">
+            <button id="btn-salvar" class="btn btn-primario">Salvar anamnese</button>
+            <button id="btn-fechar" class="btn">Fechar</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/anamnese-padrao.js"></script>
+  <script src="js/anamnese.js"></script>
+</body>
+</html>

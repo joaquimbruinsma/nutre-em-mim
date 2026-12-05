@@ -162,6 +162,10 @@ function celulaAcoes(p) {
   plano.className = "btn btn-pequeno";
   plano.textContent = "Plano";
   plano.href = "plano.html?paciente=" + encodeURIComponent(p.id);
+  const anamnese = document.createElement("a");
+  anamnese.className = "btn btn-pequeno";
+  anamnese.textContent = "Anamnese";
+  anamnese.href = "anamnese.html?paciente=" + encodeURIComponent(p.id);
   const editar = document.createElement("button");
   editar.className = "btn btn-pequeno";
   editar.textContent = "Editar";
@@ -170,7 +174,7 @@ function celulaAcoes(p) {
   apagar.className = "btn btn-pequeno btn-perigo";
   apagar.textContent = "Excluir";
   apagar.addEventListener("click", () => excluir(p));
-  td.append(avaliar, plano, editar, apagar);
+  td.append(anamnese, avaliar, plano, editar, apagar);
   return td;
 }
 

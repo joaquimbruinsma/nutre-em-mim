@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Agenda de retornos | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="agenda.html" aria-current="page">Agenda</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div class="pagina-cabeca">
+      <div>
+        <h1>Agenda de retornos</h1>
+        <p class="total">Retornos marcados, atrasados e pacientes que ainda estão sem retorno.</p>
+      </div>
+      <button id="btn-novo" class="btn btn-primario">Novo retorno</button>
+    </div>
+
+    <div id="erro-pagina" class="mensagem-erro" role="alert"></div>
+    <div id="resumo" class="resumo"></div>
+
+    <section class="cartao">
+      <h2>Pacientes sem retorno marcado</h2>
+      <p class="nota">Pacientes ativos sem nenhum retorno agendado de hoje em diante.</p>
+      <div class="tabela-caixa">
+        <table>
+          <thead>
+            <tr><th>Paciente</th><th>Telefone</th><th>Último atendimento</th><th><span class="so-leitor">Ações</span></th></tr>
+          </thead>
+          <tbody id="lista-sem"></tbody>
+        </table>
+        <div id="sem-vazio" class="vazio" hidden>Todos os pacientes ativos têm retorno marcado.</div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cabeca-secao">
+        <h2>Retornos</h2>
+        <div class="campo campo-filtro">
+          <label for="filtro" class="so-leitor">Mostrar</label>
+          <select id="filtro">
+            <option value="proximos">Hoje e próximos</option>
+            <option value="atrasados">Atrasados (sem baixa)</option>
+            <option value="realizados">Realizados</option>
+            <option value="faltas">Faltas e cancelados</option>
+            <option value="todos">Todos</option>
+          </select>
+        </div>
+      </div>
+      <div id="lista-dias"></div>
+      <div id="retornos-vazio" class="vazio" hidden>Nenhum retorno nesta visão.</div>
+    </section>
+  </main>
+
+  <dialog id="janela">
+    <form id="form-retorno" novalidate>
+      <div class="dialogo-corpo">
+        <h2 id="janela-titulo">Novo retorno</h2>
+        <div id="erro" class="mensagem-erro" role="alert"></div>
+        <div class="campo">
+          <label for="r-paciente">Paciente</label>
+          <select id="r-paciente"></select>
+        </div>
+        <div class="grade-3">
+          <div class="campo">
+            <label for="r-data">Data</label>
+            <input id="r-data" type="date">
+          </div>
+          <div class="campo">
+            <label for="r-hora">Hora</label>
+            <input id="r-hora" type="time">
+          </div>
+          <div class="campo">
+            <label for="r-tipo">Tipo</label>
+            <select id="r-tipo"></select>
+          </div>
+        </div>
+        <div id="campo-status" class="campo" hidden>
+          <label for="r-status">Situação</label>
+          <select id="r-status"></select>
+        </div>
+        <div class="campo">
+          <label for="r-obs">Observação (opcional)</label>
+          <input id="r-obs" type="text" maxlength="300" placeholder="Ex.: trazer exames, consulta online">
+        </div>
+      </div>
+      <div class="dialogo-rodape">
+        <button type="button" id="btn-cancelar" class="btn">Cancelar</button>
+        <button type="submit" id="btn-salvar" class="btn btn-primario">Salvar retorno</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/agenda-logica.js"></script>
+  <script src="js/agenda.js"></script>
+</body>
+</html>
