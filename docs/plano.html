@@ -80,6 +80,12 @@
           <aside id="painel" class="cartao painel-totais" aria-label="Totais do plano"></aside>
         </div>
 
+        <div class="cartao">
+          <h2>Distribuição energética das refeições</h2>
+          <p class="nota">As barras mostram as calorias de cada macronutriente (proteínas e carboidratos: 4 kcal por grama; lipídios: 9 kcal por grama). A porcentagem é a parte de cada refeição na energia do dia.</p>
+          <div id="grafico-refeicoes"></div>
+        </div>
+
         <div class="cartao" id="cartao-trocas">
           <h2>Lista de substituição de alimentos</h2>
           <p class="nota">Por padrão a lista completa <strong>não</strong> sai no PDF: o que sai são só as trocas escolhidas em cada alimento (campo “Pode trocar por”, com o botão “Escolher da lista de substituição”). Se quiser entregar a lista completa, marque os grupos abaixo e eles serão impressos em uma página à parte.</p>
@@ -202,6 +208,7 @@
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/nutricao.js"></script>
+  <script src="js/grafico-refeicoes.js"></script>
   <script src="js/plano.js"></script>
 </body>
 </html>

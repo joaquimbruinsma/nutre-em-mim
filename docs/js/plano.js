@@ -292,11 +292,11 @@ function cartaoRefeicao(ref, ri) {
   const nome = document.createElement('input');
   nome.type = 'text'; nome.maxLength = 80; nome.value = ref.nome; nome.className = 'refeicao-nome';
   nome.setAttribute('aria-label', 'Nome da refeição');
-  nome.addEventListener('input', () => { ref.nome = nome.value; sujo = true; });
+  nome.addEventListener('input', () => { ref.nome = nome.value; sujo = true; atualizarNumeros(); });
   const hora = document.createElement('input');
   hora.type = 'time'; hora.value = ref.horario || ''; hora.className = 'refeicao-hora';
   hora.setAttribute('aria-label', 'Horário');
-  hora.addEventListener('input', () => { ref.horario = hora.value; sujo = true; });
+  hora.addEventListener('input', () => { ref.horario = hora.value; sujo = true; atualizarNumeros(); });
   const sub = el('span', 'refeicao-sub', '0 kcal');
   subtotais[ri] = sub;
   const sobe = el('button', 'btn btn-pequeno', '↑');
@@ -554,6 +554,7 @@ function atualizarNumeros() {
     if (el_ && r.porRefeicao[i]) el_.textContent = fmt(r.porRefeicao[i].kcal, 0) + ' kcal';
   });
   desenharPainel(r);
+  GraficoRefeicoes.desenhar($('grafico-refeicoes'), plano.refeicoes, r.porRefeicao, r.total);
 }
 
 const NOME_MACRO = { prot: 'Proteínas', carb: 'Carboidratos', lip: 'Lipídios' };

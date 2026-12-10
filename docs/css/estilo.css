@@ -286,3 +286,19 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .campo-filtro{margin:0;min-width:220px}
 .campo-filtro select{padding:.55rem .7rem;border:1px solid var(--linha);border-radius:var(--raio);background:#fff}
 @media (max-width:760px){.pergunta-linha{grid-template-columns:1fr}}
+
+/* Gráfico de energia por refeição */
+.grafico-legenda{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;margin:.4rem 0 .8rem}
+.grafico-legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.4rem}
+.grafico-legenda .cor-prot{background:#C0392B}
+.grafico-legenda .cor-carb{background:#3F51B5}
+.grafico-legenda .cor-lip{background:#E39B1F}
+.grafico-caixa{overflow-x:auto}
+.grafico-refeicoes{display:block;width:100%;height:auto}
+.grafico-refeicoes .grade{stroke:var(--linha);stroke-width:1}
+.grafico-refeicoes .eixo{font-size:13px;fill:var(--suave);font-family:var(--fonte-texto)}
+.grafico-refeicoes .valor{font-size:12px;fill:var(--tinta);font-family:var(--fonte-texto)}
+.grafico-refeicoes .refeicao-rotulo{font-size:13px;font-weight:600;fill:var(--tinta);font-family:var(--fonte-texto)}
+.grafico-refeicoes .barra-prot{fill:#C0392B}
+.grafico-refeicoes .barra-carb{fill:#3F51B5}
+.grafico-refeicoes .barra-lip{fill:#E39B1F}
