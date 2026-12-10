@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Seu plano alimentar</title>
+  <link rel="stylesheet" href="css/estilo.css">
+  <style>
+    .ver{max-width:640px;margin:0 auto;padding:1rem}
+    .ver-topo{text-align:center;margin:.5rem 0 1.25rem}
+    .ver-topo img{max-width:160px;max-height:160px}
+    .ver h1{font-size:1.6rem}
+    .ver .cartao h2{font-size:1.15rem}
+    .ver-sub{color:var(--suave);margin:.2rem 0}
+    .ver-item{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-top:1px solid var(--linha)}
+    .ver-qtd{text-align:right;flex:0 0 40%}
+    .ver-troca{color:var(--suave);font-size:.9rem;font-weight:400}
+    .ver-texto{white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <main class="ver" id="ver"><p class="vazio">Carregando seu plano…</p></main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+    'use strict';
+    const area = document.getElementById('ver');
+    function el(tag, classe, texto) {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto) e.textContent = texto;
+      return e;
+    }
+    const inteiro = (v) => Math.round(v).toLocaleString('pt-BR');
+    const dataBR = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
+    const aviso = (t) => area.replaceChildren(el('p', 'vazio', t));
+
+    function desenhar(c, expira) {
+      area.replaceChildren();
+      const pf = c.profissional || {};
+      const topo = el('header', 'ver-topo');
+      if (pf.logo && pf.logo.startsWith('data:image/')) {
+        const img = el('img'); img.src = pf.logo; img.alt = 'Logotipo'; topo.append(img);
+      }
+      topo.append(el('h1', null, 'Plano alimentar'), el('p', 'ver-sub', c.paciente), el('p', 'ver-sub', `${c.plano} · ${dataBR(c.data)}`));
+      area.append(topo);
+      if (c.resumo) {
+        area.append(el('p', 'ver-sub', `Total do dia: ${inteiro(c.resumo.kcal)} kcal · Proteínas ${inteiro(c.resumo.prot)} g · Carboidratos ${inteiro(c.resumo.carb)} g · Gorduras ${inteiro(c.resumo.lip)} g`));
+      }
+      c.refeicoes.forEach((r) => {
+        const s = el('section', 'cartao');
+        s.append(el('h2', null, (r.horario ? r.horario + ' · ' : '') + r.nome));
+        if (r.kcal !== null) s.append(el('p', 'ver-sub', inteiro(r.kcal) + ' kcal'));
+        r.itens.forEach((it) => {
+          const linha = el('div', 'ver-item');
+          const esq = el('div', 'nome', it.nome);
+          if (it.trocas) esq.append(el('div', 'ver-troca', 'Pode trocar por: ' + it.trocas));
+          linha.append(esq, el('div', 'ver-qtd', it.quantidade));
+          s.append(linha);
+        });
+        if (r.obs) s.append(el('p', 'ver-troca', r.obs));
+        area.append(s);
+      });
+      if (c.orientacoes) {
+        const s = el('section', 'cartao');
+        s.append(el('h2', null, 'Orientações gerais'), el('p', 'ver-texto', c.orientacoes));
+        area.append(s);
+      }
+      (c.listas || []).forEach((g) => {
+        const s = el('details', 'cartao');
+        s.append(el('summary', null, 'Substituições: ' + g.titulo));
+        if (g.regra) s.append(el('p', 'ver-sub', g.regra));
+        if (g.texto) s.append(el('p', null, g.texto));
+        (g.linhas || []).forEach(([a, b]) => {
+          const linha = el('div', 'ver-item');
+          linha.append(el('div', null, a), el('div', 'ver-qtd', b));
+          s.append(linha);
+        });
+        area.append(s);
+      });
+      const rodape = [pf.nome, pf.especialidade, pf.crn ? 'CRN ' + pf.crn : '', pf.telefone, pf.email].filter(Boolean).join(' · ');
+      area.append(el('p', 'ver-sub', rodape), el('p', 'ver-sub', 'Link válido até ' + new Date(expira).toLocaleDateString('pt-BR') + '.'));
+    }
+
+    async function carregar() {
+      const token = location.hash.slice(1);
+      if (!/^[A-Za-z0-9_-]{30,64}$/.test(token)) return aviso('Link incompleto. Peça um novo à sua nutricionista.');
+      try {
+        const { data, error } = await db.rpc('ver_plano', { p_token: token });
+        if (error) throw error;
+        if (!data) return aviso('Este link venceu ou foi cancelado. Peça um novo à sua nutricionista.');
+        desenhar(data.conteudo, data.expira_em);
+      } catch (e) {
+        console.error(e);
+        aviso('Não foi possível abrir o plano agora. Tente novamente mais tarde.');
+      }
+    }
+    window.addEventListener('hashchange', carregar);
+    carregar();
+  </script>
+</body>
+</html>

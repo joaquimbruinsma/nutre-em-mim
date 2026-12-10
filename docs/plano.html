@@ -100,6 +100,7 @@
           <div class="linha-botoes">
             <button id="btn-salvar-plano" class="btn btn-primario">Salvar plano</button>
             <button id="btn-imprimir" class="btn">Imprimir / salvar em PDF</button>
+            <button id="btn-link" class="btn">Enviar pelo WhatsApp</button>
             <button id="btn-fechar" class="btn">Fechar editor</button>
           </div>
           <label class="check"><input id="chk-nutri" type="checkbox" checked> Mostrar energia e macronutrientes na impressão</label>
@@ -201,6 +202,38 @@
     </div>
   </dialog>
 
+  <!-- Link do plano para o paciente -->
+  <dialog id="janela-link">
+    <div class="dialogo-corpo">
+      <h2>Enviar plano ao paciente</h2>
+      <p class="nota">Quem tiver o link consegue ver este plano até o fim da validade. As opções de impressão (energia e gramas) também valem para o link.</p>
+      <div id="erro-link" class="mensagem-erro" role="alert"></div>
+      <div class="campo">
+        <label for="link-dias">Validade (dias, a partir de hoje)</label>
+        <input id="link-dias" type="number" min="1" max="365" step="1" list="link-prazos">
+        <datalist id="link-prazos"><option value="30"><option value="60"><option value="90"><option value="180"></datalist>
+      </div>
+      <p id="link-situacao" class="nota" role="status"></p>
+      <div id="link-pronto" hidden>
+        <div class="campo">
+          <label for="link-url">Link do paciente</label>
+          <input id="link-url" type="text" readonly>
+        </div>
+        <p id="link-local" class="aviso-calculo" hidden>Este endereço é do teste no seu computador: o paciente não consegue abrir. Para enviar de verdade, use o site publicado.</p>
+        <p id="link-sem-tel" class="aviso-calculo" hidden>O telefone do paciente está vazio ou inválido. Copie o link ou corrija o cadastro.</p>
+        <div class="linha-botoes">
+          <a id="link-whats" class="btn btn-primario" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <button type="button" id="btn-link-copiar" class="btn">Copiar link</button>
+        </div>
+      </div>
+    </div>
+    <div class="dialogo-rodape">
+      <button type="button" id="btn-link-cancelar-link" class="btn btn-perigo btn-esquerda">Cancelar link</button>
+      <button type="button" id="btn-link-fechar" class="btn">Fechar</button>
+      <button type="button" id="btn-link-gerar" class="btn btn-primario">Gerar link</button>
+    </div>
+  </dialog>
+
   <div id="impressao" class="so-impressao"></div>
   <div id="aviso" class="aviso" role="status" hidden></div>
 
@@ -210,5 +243,7 @@
   <script src="js/nutricao.js"></script>
   <script src="js/grafico-refeicoes.js"></script>
   <script src="js/plano.js"></script>
+  <script src="js/agenda-logica.js"></script>
+  <script src="js/link-paciente.js"></script>
 </body>
 </html>
