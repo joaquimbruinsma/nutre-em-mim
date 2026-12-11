@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Histórico de consultas | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="agenda.html">Agenda</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div id="erro-pagina" class="mensagem-erro" role="alert"></div>
+
+    <div id="conteudo" hidden>
+      <p><a href="pacientes.html">← Voltar para pacientes</a></p>
+      <div class="pagina-cabeca">
+        <div>
+          <h1>Histórico de consultas</h1>
+          <p id="paciente-info" class="total"></p>
+        </div>
+      </div>
+
+      <section class="cartao">
+        <h2 id="form-titulo">Nova consulta</h2>
+        <div id="erro" class="mensagem-erro" role="alert"></div>
+        <form id="form-consulta" novalidate autocomplete="off">
+          <div class="grade-3">
+            <div class="campo"><label for="c-data">Data da consulta</label><input id="c-data" type="date"></div>
+            <div class="campo"><label for="c-aval">Avaliação física</label><select id="c-aval"></select></div>
+            <div class="campo"><label for="c-plano">Plano alimentar</label><select id="c-plano"></select></div>
+          </div>
+          <div class="campo">
+            <label for="c-anotacoes">Anotações</label>
+            <textarea id="c-anotacoes" maxlength="10000"></textarea>
+          </div>
+          <div class="grade-2">
+          <div class="campo">
+            <label for="c-queixas">Queixas</label>
+            <textarea id="c-queixas" maxlength="10000"></textarea>
+          </div>
+          <div class="campo">
+            <label for="c-evolucao">Evolução</label>
+            <textarea id="c-evolucao" maxlength="10000"></textarea>
+          </div>
+          <div class="campo">
+            <label for="c-conduta">Conduta</label>
+            <textarea id="c-conduta" maxlength="10000"></textarea>
+          </div>
+          <div class="campo">
+            <label for="c-passos">Próximos passos</label>
+            <textarea id="c-passos" maxlength="10000"></textarea>
+          </div>
+          </div>
+          <div class="campo">
+            <label for="c-arquivos">Anexar exames (PDF ou foto, até 10 MB cada)</label>
+            <input id="c-arquivos" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp">
+          </div>
+          <div id="anexos-atuais"></div>
+          <div class="linha-botoes">
+            <button type="submit" id="btn-salvar" class="btn btn-primario">Salvar consulta</button>
+            <button type="button" id="btn-nova" class="btn">Limpar / nova consulta</button>
+          </div>
+        </form>
+      </section>
+
+      <h2>Consultas anteriores</h2>
+      <div id="lista"></div>
+    </div>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/historico.js"></script>
+</body>
+</html>

@@ -75,11 +75,17 @@ async function salvar(e) {
 
 async function excluir(p) {
   if (!confirm(`Excluir o paciente "${p.nome}"? Essa ação não pode ser desfeita.`)) return;
+  // Guarda a lista de exames anexados antes de excluir, para apagar também os arquivos.
+  const anexos = await db.from("consulta_anexos").select("caminho").eq("paciente_id", p.id);
   const { error } = await db.from("pacientes").delete().eq("id", p.id);
   if (error) {
     avisar("Não foi possível excluir o paciente.");
     console.error(error);
     return;
+  }
+  if (anexos.data && anexos.data.length) {
+    const r = await db.storage.from("exames").remove(anexos.data.map((a) => a.caminho));
+    if (r.error) console.error(r.error);
   }
   avisar("Paciente excluído.");
   await carregar();
@@ -166,6 +172,10 @@ function celulaAcoes(p) {
   anamnese.className = "btn btn-pequeno";
   anamnese.textContent = "Anamnese";
   anamnese.href = "anamnese.html?paciente=" + encodeURIComponent(p.id);
+  const historico = document.createElement("a");
+  historico.className = "btn btn-pequeno";
+  historico.textContent = "Histórico";
+  historico.href = "historico.html?paciente=" + encodeURIComponent(p.id);
   const editar = document.createElement("button");
   editar.className = "btn btn-pequeno";
   editar.textContent = "Editar";
@@ -174,7 +184,7 @@ function celulaAcoes(p) {
   apagar.className = "btn btn-pequeno btn-perigo";
   apagar.textContent = "Excluir";
   apagar.addEventListener("click", () => excluir(p));
-  td.append(anamnese, avaliar, plano, editar, apagar);
+  td.append(historico, anamnese, avaliar, plano, editar, apagar);
   return td;
 }
 
