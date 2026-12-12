@@ -302,3 +302,18 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .grafico-refeicoes .barra-prot{fill:#C0392B}
 .grafico-refeicoes .barra-carb{fill:#3F51B5}
 .grafico-refeicoes .barra-lip{fill:#E39B1F}
+
+/* Financeiro */
+.filtros-fin{display:flex;gap:.6rem;flex-wrap:wrap}
+.filtros-fin .campo-filtro{min-width:170px}
+.filtros-fin input[type=month]{padding:.55rem .7rem;border:1px solid var(--linha);border-radius:var(--raio);background:#fff}
+.tabela-fin{min-width:900px}
+.tabela-fin td{padding:.55rem .8rem;vertical-align:top}
+.tabela-fin th.num,.tabela-fin td.num{text-align:right;white-space:nowrap}
+.st-pendente{background:#FFF4D6;color:#6B4E00}
+.st-pago{background:#DDF3E6;color:#14532D}
+.st-parcial{background:#E3ECFB;color:#1E3A8A}
+.st-vencida{background:#FBE3DE;color:#8E2C1B}
+.sessoes-linha{display:flex;align-items:center;gap:.4rem;margin-top:.3rem;font-size:.85rem;color:var(--suave)}
+.pg-linha{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--linha)}
+.tabela-fin td.acoes{white-space:normal;min-width:250px}

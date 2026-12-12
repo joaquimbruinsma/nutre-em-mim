@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Financeiro | Nutre em Mim</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <span class="marca">Nutre em Mim</span>
+    <nav aria-label="Principal">
+      <a class="link-nav" href="pacientes.html">Pacientes</a>
+      <a class="link-nav" href="agenda.html">Agenda</a>
+      <a class="link-nav" href="financeiro.html" aria-current="page">Financeiro</a>
+      <a class="link-nav" href="alimentos.html">Alimentos próprios</a>
+      <a class="link-nav" href="perfil.html">Meu perfil</a>
+      <a class="link-nav" href="backup.html">Backup</a>
+      <button id="btn-sair" class="btn btn-pequeno">Sair</button>
+    </nav>
+  </header>
+
+  <main class="pagina">
+    <div class="pagina-cabeca">
+      <div>
+        <h1>Financeiro</h1>
+        <p class="total">Cobranças de consultas e pacotes, pagamentos recebidos e pendências.</p>
+      </div>
+      <button id="btn-novo" class="btn btn-primario">Nova cobrança</button>
+    </div>
+
+    <div id="erro-pagina" class="mensagem-erro" role="alert"></div>
+    <div id="resumo" class="resumo"></div>
+
+    <section class="cartao">
+      <div class="cabeca-secao">
+        <h2>Cobranças</h2>
+        <div class="filtros-fin">
+          <div class="campo campo-filtro">
+            <label for="f-paciente" class="so-leitor">Paciente</label>
+            <select id="f-paciente"></select>
+          </div>
+          <div class="campo campo-filtro">
+            <label for="f-situacao" class="so-leitor">Mostrar</label>
+            <select id="f-situacao">
+              <option value="abertas">Em aberto</option>
+              <option value="vencidas">Vencidas</option>
+              <option value="pagas">Pagas</option>
+              <option value="todas">Todas</option>
+            </select>
+          </div>
+          <div class="campo campo-filtro">
+            <label for="f-mes" class="so-leitor">Mês dos recebimentos</label>
+            <input id="f-mes" type="month" title="Mês usado no total “Recebido no mês”">
+          </div>
+        </div>
+      </div>
+      <div class="tabela-caixa">
+        <table class="tabela-fin">
+          <thead>
+            <tr><th>Vencimento</th><th>Paciente</th><th>Descrição</th><th class="num">Valor</th><th class="num">Pago</th><th class="num">Saldo</th><th>Situação</th><th><span class="so-leitor">Ações</span></th></tr>
+          </thead>
+          <tbody id="lista"></tbody>
+        </table>
+        <div id="vazio" class="vazio" hidden>Nenhuma cobrança nesta visão.</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="janela-cobranca">
+    <form id="form-cobranca" novalidate autocomplete="off">
+      <div class="dialogo-corpo">
+        <h2 id="cob-titulo">Nova cobrança</h2>
+        <div id="erro-cobranca" class="mensagem-erro" role="alert"></div>
+        <div class="campo">
+          <label for="c-paciente">Paciente</label>
+          <select id="c-paciente"></select>
+        </div>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="c-tipo">Tipo</label>
+            <select id="c-tipo">
+              <option value="consulta">Consulta avulsa</option>
+              <option value="pacote">Pacote de consultas</option>
+            </select>
+          </div>
+          <div id="campo-sessoes" class="campo" hidden>
+            <label for="c-sessoes">Consultas no pacote</label>
+            <input id="c-sessoes" type="number" min="1" max="200" step="1">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="c-descricao">Descrição</label>
+          <input id="c-descricao" type="text" maxlength="200" placeholder="Ex.: Consulta de retorno, Pacote trimestral">
+        </div>
+        <div class="grade-2">
+          <div class="campo">
+            <label for="c-valor">Valor (R$)</label>
+            <input id="c-valor" type="text" inputmode="decimal" placeholder="150,00">
+          </div>
+          <div class="campo">
+            <label for="c-venc">Vencimento (opcional)</label>
+            <input id="c-venc" type="date">
+          </div>
+        </div>
+      </div>
+      <div class="dialogo-rodape">
+        <button type="button" id="btn-cob-cancelar" class="btn">Cancelar</button>
+        <button type="submit" id="btn-cob-salvar" class="btn btn-primario">Salvar cobrança</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="janela-pagamento">
+    <form id="form-pagamento" novalidate autocomplete="off">
+      <div class="dialogo-corpo">
+        <h2>Pagamentos</h2>
+        <p id="pg-resumo" class="nota"></p>
+        <div id="pg-lista"></div>
+        <div id="pg-novo">
+          <div id="erro-pagamento" class="mensagem-erro" role="alert"></div>
+          <div class="grade-2">
+            <div class="campo">
+              <label for="p-data">Data do pagamento</label>
+              <input id="p-data" type="date">
+            </div>
+            <div class="campo">
+              <label for="p-valor">Valor recebido (R$)</label>
+              <input id="p-valor" type="text" inputmode="decimal">
+            </div>
+          </div>
+          <div class="grade-2">
+            <div class="campo">
+              <label for="p-forma">Forma de pagamento</label>
+              <select id="p-forma"></select>
+            </div>
+            <div class="campo">
+              <label for="p-obs">Observação (opcional)</label>
+              <input id="p-obs" type="text" maxlength="300" placeholder="Ex.: parcela 1 de 2">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dialogo-rodape">
+        <button type="button" id="btn-pg-fechar" class="btn">Fechar</button>
+        <button type="submit" id="btn-pg-salvar" class="btn btn-primario">Registrar pagamento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/agenda-logica.js"></script>
+  <script src="js/financeiro-logica.js"></script>
+  <script src="js/financeiro.js"></script>
+</body>
+</html>

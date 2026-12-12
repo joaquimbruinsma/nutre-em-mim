@@ -176,6 +176,10 @@ function celulaAcoes(p) {
   historico.className = "btn btn-pequeno";
   historico.textContent = "Histórico";
   historico.href = "historico.html?paciente=" + encodeURIComponent(p.id);
+  const financeiro = document.createElement("a");
+  financeiro.className = "btn btn-pequeno";
+  financeiro.textContent = "Financeiro";
+  financeiro.href = "financeiro.html?paciente=" + encodeURIComponent(p.id);
   const editar = document.createElement("button");
   editar.className = "btn btn-pequeno";
   editar.textContent = "Editar";
@@ -184,7 +188,7 @@ function celulaAcoes(p) {
   apagar.className = "btn btn-pequeno btn-perigo";
   apagar.textContent = "Excluir";
   apagar.addEventListener("click", () => excluir(p));
-  td.append(historico, anamnese, avaliar, plano, editar, apagar);
+  td.append(historico, financeiro, anamnese, avaliar, plano, editar, apagar);
   return td;
 }
 

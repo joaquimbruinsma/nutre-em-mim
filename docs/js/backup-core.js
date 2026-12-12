@@ -11,7 +11,7 @@
   const MAGIC = enc.encode('NEMB3');
   const ITERACOES = 200000;
   // Ordem de restauração: quem é referenciado vem antes (avaliações e planos dependem dos pacientes).
-  const TABELAS = ['pacientes', 'alimentos_proprios', 'perfil_profissional', 'anamnese_modelo', 'avaliacoes', 'planos', 'consultas', 'consulta_anexos', 'anamneses', 'retornos'];
+  const TABELAS = ['pacientes', 'alimentos_proprios', 'perfil_profissional', 'anamnese_modelo', 'avaliacoes', 'planos', 'consultas', 'consulta_anexos', 'cobrancas', 'pagamentos', 'anamneses', 'retornos'];
   // Tabelas em que há uma única linha por usuário: o conflito é resolvido por user_id.
   const UNICAS_POR_USUARIO = ['perfil_profissional', 'anamnese_modelo'];
 
