@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Cabeçalho e página */
 .topo{background:var(--papel);border-bottom:1px solid var(--linha);padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .topo .marca{font-family:var(--fonte-titulo);font-size:1.25rem;font-weight:600;color:var(--verde-escuro)}
-.pagina{max-width:1100px;margin:0 auto;padding:1.5rem}
+.pagina{max-width:1350px;margin:0 auto;padding:1.5rem}
 .pagina-cabeca{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
 .pagina-cabeca h1{font-size:1.9rem}
 .pagina-cabeca .total{color:var(--suave);margin:.2rem 0 0}
@@ -58,7 +58,8 @@ table{width:100%;border-collapse:collapse;min-width:640px}
 th,td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--linha);vertical-align:middle}
 th{font-weight:600;font-size:.9rem;color:var(--suave);background:var(--fundo)}
 tr:last-child td{border-bottom:none}
-td.acoes{white-space:nowrap;text-align:right}
+td.acoes{white-space:normal;text-align:right}
+a.btn{text-decoration:none}
 td.acoes .btn+.btn{margin-left:.4rem}
 .nome{font-weight:600}
 .selo{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.85rem;background:var(--verde-claro);color:var(--verde-escuro)}
