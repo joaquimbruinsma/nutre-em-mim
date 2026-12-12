@@ -47,7 +47,25 @@
       </div>
     </section>
 
-    <section class="cartao">
+    <div class="alternar-visao" role="group" aria-label="Forma de ver os retornos">
+      <button type="button" id="ver-lista" class="btn btn-pequeno">Lista</button>
+      <button type="button" id="ver-mes" class="btn btn-pequeno">Calendário do mês</button>
+    </div>
+
+    <section id="secao-mes" class="cartao" hidden>
+      <div class="cabeca-secao">
+        <h2 id="mes-titulo" class="mes-titulo"></h2>
+        <div class="navega-mes">
+          <button type="button" id="mes-anterior" class="btn btn-pequeno" aria-label="Mês anterior">‹</button>
+          <button type="button" id="mes-hoje" class="btn btn-pequeno">Hoje</button>
+          <button type="button" id="mes-proximo" class="btn btn-pequeno" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div id="calendario" class="calendario"></div>
+      <div id="dia-detalhe"></div>
+    </section>
+
+    <section id="secao-lista" class="cartao">
       <div class="cabeca-secao">
         <h2>Retornos</h2>
         <div class="campo campo-filtro">

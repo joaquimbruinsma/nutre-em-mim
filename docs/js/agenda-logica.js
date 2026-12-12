@@ -104,7 +104,30 @@
     return `Olá, ${primeiroNome(nome)}! Aqui é ${profissional || 'da nutrição'}. Vamos agendar o seu retorno? Me diga quais dias e horários ficam melhores para você.`;
   }
 
-  const api = { inicioDoDia, chaveDia, combinarDataHora, filtrar, agruparPorDia, semRetorno, contadores, conflito, normalizarTelefone, linkWhatsApp, mensagemLembrete, mensagemAgendar, primeiroNome, quando };
+  // Semanas (domingo a sábado) que cobrem o mês; mes de 0 a 11. Cada dia é um Date à meia-noite local.
+  function gradeDoMes(ano, mes) {
+    const primeiro = new Date(ano, mes, 1);
+    const inicio = new Date(ano, mes, 1 - primeiro.getDay());
+    const semanas = [];
+    for (let d = new Date(inicio); d.getMonth() === mes || d <= primeiro || semanas.length === 0 || d.getDay() !== 0; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0) semanas.push([]);
+      semanas[semanas.length - 1].push(new Date(d));
+      if (d.getMonth() !== mes && d > primeiro && d.getDay() === 6) break;
+    }
+    return semanas;
+  }
+
+  // { 'AAAA-MM-DD': [retornos do dia em ordem de horário] }
+  function porDia(retornos) {
+    const mapa = {};
+    retornos.slice().sort((a, b) => ms(a) - ms(b)).forEach((r) => {
+      const k = chaveDia(new Date(r.inicio));
+      (mapa[k] = mapa[k] || []).push(r);
+    });
+    return mapa;
+  }
+
+  const api = { gradeDoMes, porDia, inicioDoDia, chaveDia, combinarDataHora, filtrar, agruparPorDia, semRetorno, contadores, conflito, normalizarTelefone, linkWhatsApp, mensagemLembrete, mensagemAgendar, primeiroNome, quando };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   raiz.AgendaLogica = api;
 })(typeof window !== 'undefined' ? window : globalThis);

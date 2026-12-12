@@ -272,7 +272,8 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .resposta-pergunta{font-weight:600}
 .resposta-pergunta-propria{flex:1;padding:.45rem .6rem;border:1px solid var(--verde);border-radius:8px;background:#fff;font-weight:600}
 .resposta-texto{width:100%;padding:.6rem .8rem;border:1px solid var(--linha);border-radius:var(--raio);background:#fff;resize:vertical;font:inherit}
-.dia-cab{margin:1.2rem 0 .5rem;text-transform:capitalize}
+.dia-cab{margin:1.2rem 0 .5rem}
+.dia-cab::first-letter,.mes-titulo::first-letter{text-transform:uppercase}
 .tabela-retornos{min-width:640px}
 .tabela-retornos td{padding:.55rem .8rem}
 .hora-retorno{font-weight:700;white-space:nowrap;width:70px}
@@ -317,3 +318,24 @@ td.obs{color:var(--suave);font-size:.9rem;min-width:220px}
 .sessoes-linha{display:flex;align-items:center;gap:.4rem;margin-top:.3rem;font-size:.85rem;color:var(--suave)}
 .pg-linha{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--linha)}
 .tabela-fin td.acoes{white-space:normal;min-width:250px}
+
+/* Calendário do mês (agenda) */
+.alternar-visao{display:flex;gap:.4rem;margin-bottom:1rem}
+.navega-mes{display:flex;gap:.4rem}
+.calendario{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-semana{text-align:center;font-size:.8rem;color:var(--suave);text-transform:uppercase;padding:.2rem 0}
+.cal-dia{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:104px;padding:.3rem;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--linha);border-radius:8px;cursor:pointer;overflow:hidden}
+.cal-dia:hover{border-color:var(--verde)}
+.cal-dia.fora{background:var(--fundo);color:var(--suave)}
+.cal-dia.hoje .cal-num{background:var(--verde);color:#fff}
+.cal-dia.selecionado{outline:2px solid var(--verde);outline-offset:-2px}
+.cal-num{align-self:flex-start;min-width:1.6rem;padding:.05rem .35rem;border-radius:999px;font-size:.85rem;font-weight:600;text-align:center}
+.cal-chip{display:block;padding:.05rem .35rem;border-radius:4px;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip.atrasado{box-shadow:inset 0 0 0 1px #C0392B}
+.cal-mais{font-size:.75rem;color:var(--suave);padding-left:.35rem}
+.cal-conta{display:none}
+@media (max-width:700px){
+  .cal-dia{min-height:54px;align-items:center}
+  .cal-chip,.cal-mais{display:none}
+  .cal-conta{display:inline-block;min-width:1.3rem;padding:0 .3rem;border-radius:999px;background:var(--verde-claro);color:var(--verde-escuro);font-size:.75rem;font-weight:700;text-align:center}
+}

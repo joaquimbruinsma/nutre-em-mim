@@ -43,6 +43,19 @@ const pacientePorId = (id) => pacientes.find((p) => p.id === id) || null;
   $('btn-cancelar').addEventListener('click', () => janela.close());
   $('form-retorno').addEventListener('submit', salvar);
   $('filtro').addEventListener('change', desenharLista);
+  $('ver-lista').addEventListener('click', () => escolherVisao('lista'));
+  $('ver-mes').addEventListener('click', () => escolherVisao('mes'));
+  $('mes-anterior').addEventListener('click', () => mudarMes(-1));
+  $('mes-proximo').addEventListener('click', () => mudarMes(1));
+  $('mes-hoje').addEventListener('click', () => {
+    const h = new Date();
+    mesVisto = { ano: h.getFullYear(), mes: h.getMonth() };
+    diaSelecionado = AgendaLogica.chaveDia(h);
+    desenharCalendario();
+  });
+  let visao = 'lista';
+  try { visao = localStorage.getItem('agenda-visao') === 'mes' ? 'mes' : 'lista'; } catch (e) { visao = 'lista'; }
+  escolherVisao(visao);
 
   TIPOS.forEach((t) => $('r-tipo').append(new Option(t, t)));
   Object.entries(STATUS).forEach(([k, v]) => $('r-status').append(new Option(v, k)));
@@ -85,6 +98,79 @@ function desenhar() {
   desenharResumo();
   desenharSemRetorno();
   desenharLista();
+  desenharCalendario();
+}
+
+// ---------- Calendário do mês ----------
+const hoje0 = new Date();
+let mesVisto = { ano: hoje0.getFullYear(), mes: hoje0.getMonth() };
+let diaSelecionado = AgendaLogica.chaveDia(hoje0);
+const DIAS_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+function escolherVisao(visao) {
+  $('secao-mes').hidden = visao !== 'mes';
+  $('secao-lista').hidden = visao !== 'lista';
+  $('ver-mes').classList.toggle('btn-primario', visao === 'mes');
+  $('ver-lista').classList.toggle('btn-primario', visao === 'lista');
+  try { localStorage.setItem('agenda-visao', visao); } catch (e) { /* sem armazenamento: tudo bem */ }
+}
+
+function mudarMes(delta) {
+  const d = new Date(mesVisto.ano, mesVisto.mes + delta, 1);
+  mesVisto = { ano: d.getFullYear(), mes: d.getMonth() };
+  desenharCalendario();
+}
+
+function desenharCalendario() {
+  const area = $('calendario');
+  area.replaceChildren();
+  $('mes-titulo').textContent = new Date(mesVisto.ano, mesVisto.mes, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const mapa = AgendaLogica.porDia(retornos);
+  const hojeChave = AgendaLogica.chaveDia(new Date());
+
+  DIAS_SEMANA.forEach((d) => area.append(el('div', 'cal-semana', d)));
+  AgendaLogica.gradeDoMes(mesVisto.ano, mesVisto.mes).forEach((semana) => semana.forEach((dia) => {
+    const chave = AgendaLogica.chaveDia(dia);
+    const itens = mapa[chave] || [];
+    const celula = el('button', 'cal-dia');
+    celula.type = 'button';
+    if (dia.getMonth() !== mesVisto.mes) celula.classList.add('fora');
+    if (chave === hojeChave) celula.classList.add('hoje');
+    if (chave === diaSelecionado) celula.classList.add('selecionado');
+    celula.setAttribute('aria-label', `${dia.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}: ${itens.length} retorno(s)`);
+    celula.append(el('span', 'cal-num', String(dia.getDate())));
+    itens.slice(0, 3).forEach((r) => {
+      const atrasado = r.status === 'agendado' && chave < hojeChave;
+      celula.append(el('span', 'cal-chip st-' + r.status + (atrasado ? ' atrasado' : ''), `${hora(r.inicio)} ${nomeDoPaciente(r.paciente_id).split(/\s+/)[0]}`));
+    });
+    if (itens.length > 3) celula.append(el('span', 'cal-mais', `+${itens.length - 3}`));
+    if (itens.length) celula.append(el('span', 'cal-conta', String(itens.length)));
+    celula.addEventListener('click', () => { diaSelecionado = chave; desenharCalendario(); });
+    area.append(celula);
+  }));
+  desenharDia(mapa[diaSelecionado] || []);
+}
+
+function desenharDia(itens) {
+  const area = $('dia-detalhe');
+  area.replaceChildren();
+  const [a, m, d] = diaSelecionado.split('-').map(Number);
+  const data = new Date(a, m - 1, d);
+  const cab = el('div', 'cabeca-secao');
+  cab.append(el('h3', 'dia-cab', data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })));
+  const novo = el('button', 'btn btn-pequeno btn-primario', 'Novo retorno neste dia');
+  novo.type = 'button';
+  novo.addEventListener('click', () => abrirFormulario(null, '', data, true));
+  cab.append(novo);
+  area.append(cab);
+  if (!itens.length) { area.append(el('p', 'nota', 'Nenhum retorno neste dia.')); return; }
+  const caixa = el('div', 'tabela-caixa');
+  const tabela = el('table', 'tabela-retornos');
+  const corpo = el('tbody');
+  itens.forEach((r) => corpo.append(linhaRetorno(r)));
+  tabela.append(corpo);
+  caixa.append(tabela);
+  area.append(caixa);
 }
 
 // ---------- Resumo ----------
@@ -205,7 +291,7 @@ async function excluir(r) {
 }
 
 // ---------- Formulário ----------
-function abrirFormulario(r, pacienteId, sugestaoData) {
+function abrirFormulario(r, pacienteId, sugestaoData, semHora) {
   editandoId = r ? r.id : null;
   $('janela-titulo').textContent = r ? 'Editar retorno' : 'Novo retorno';
   $('erro').textContent = '';
@@ -218,7 +304,7 @@ function abrirFormulario(r, pacienteId, sugestaoData) {
 
   const d = r ? new Date(r.inicio) : (sugestaoData || null);
   $('r-data').value = d ? dataISO(d) : '';
-  $('r-hora').value = d ? horaISO(d) : '';
+  $('r-hora').value = d && !semHora ? horaISO(d) : '';
   $('r-tipo').value = r ? r.tipo : 'Retorno';
   $('campo-status').hidden = !r;
   $('r-status').value = r ? r.status : 'agendado';
