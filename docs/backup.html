@@ -24,7 +24,7 @@
     <div class="pagina-cabeca">
       <div>
         <h1>Backup</h1>
-        <p class="total">Cópia de segurança de pacientes, avaliações, planos, alimentos próprios e perfil, criptografada com uma senha.</p>
+        <p class="total">Cópia de segurança de pacientes, avaliações, planos, histórico de consultas, alimentos próprios e perfil, criptografada com uma senha.</p>
       </div>
     </div>
 
@@ -71,6 +71,23 @@
       <button id="btn-restaurar" class="btn">Restaurar</button>
       <p id="progresso" class="nota"></p>
     </section>
+
+    <section class="cartao">
+      <h2>Restaurar exames anexados</h2>
+      <p class="explica">Os arquivos de exames têm um backup semanal separado (<code>.nemex</code>), em Actions → Backup semanal dos exames. Restaure primeiro o backup <code>.nembak</code> e depois os exames.</p>
+      <div class="grade-2">
+        <div class="campo">
+          <label for="ex-arquivo">Arquivo dos exames</label>
+          <input id="ex-arquivo" type="file" accept=".nemex">
+        </div>
+        <div class="campo">
+          <label for="ex-senha">Senha do arquivo</label>
+          <input id="ex-senha" type="password" autocomplete="off">
+        </div>
+      </div>
+      <button id="btn-exames" class="btn">Restaurar exames</button>
+      <p id="ex-progresso" class="nota" role="status"></p>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -78,5 +95,6 @@
   <script src="js/auth.js"></script>
   <script src="js/backup-core.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/restaurar-exames.js"></script>
 </body>
 </html>

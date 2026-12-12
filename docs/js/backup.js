@@ -58,7 +58,7 @@ async function carregarStatus() {
   if (lidas && typeof lidas === 'object') {
     const atuais = await contagensAtuais();
     const faltam = BackupCore.TABELAS.filter((t) => lidas[t] === undefined);
-    if (faltam.length) avisos.push(`O backup automático ainda não inclui: ${faltam.join(', ')}. Atualize o arquivo backup-core.js do repositório de backup e rode o SQL de permissões (atualizacao_4_backup.sql).`);
+    if (faltam.length) avisos.push(`O backup automático ainda não inclui: ${faltam.join(', ')}. Atualize o arquivo backup-core.js do repositório de backup e rode o SQL de permissões das tabelas novas.`);
     const vazias = BackupCore.TABELAS.filter((t) => lidas[t] === 0 && atuais[t] > 0);
     if (vazias.length) avisos.push(`O backup automático leu 0 registros de ${vazias.join(', ')}, mas existem dados no sistema. Confira as regras de leitura do usuário de backup (SQL).`);
   }
